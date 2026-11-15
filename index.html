@@ -1,0 +1,649 @@
+<title>Ыбырай 185: Білім бәйгесі</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: one stage at a time (кіріспе → өмірбаян → топтар → ойын тақтасы → жеңімпаз), 3D-тереңдікпен, жарқын түстер */
+:root{
+  --bg:#160f45; --bg2:#2b1d8f; --panel:#251a73; --panel2:#33249a;
+  --ink:#ffffff; --muted:#cfc8ff; --line:rgba(255,255,255,.16);
+  --sky:#1fd6f5; --gold:#ffc72c; --rose:#ff4f93; --lime:#7bf26a; --violet:#a77bff;
+  --t1:#1fd6f5; --t1d:#0a8fb0; --t2:#ff4f93; --t2d:#b81f5e; --t3:#ffc72c; --t3d:#c48a00;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Manrope","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{
+  background:radial-gradient(1200px 700px at 15% -10%,#4b2fd1 0%,transparent 60%),
+             radial-gradient(900px 600px at 110% 20%,#c0267a 0%,transparent 55%),
+             radial-gradient(900px 700px at 50% 120%,#0b7fae 0%,transparent 60%),var(--bg);
+  background-attachment:fixed;
+  color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;overflow-x:hidden;
+}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* ambient 3D shapes */
+#scene{position:fixed;inset:0;perspective:900px;pointer-events:none;z-index:0;overflow:hidden}
+.fcube{position:absolute;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:spin var(--d) linear infinite,drift calc(var(--d)*1.3) ease-in-out infinite alternate;opacity:.55}
+.fcube i{position:absolute;inset:0;border:2px solid rgba(255,255,255,.35);background:var(--c);opacity:.35;border-radius:6px}
+.fcube i:nth-child(1){transform:translateZ(calc(var(--s)/2))}
+.fcube i:nth-child(2){transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.fcube i:nth-child(3){transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.fcube i:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.fcube i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
+.fcube i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+@keyframes spin{to{transform:rotateX(360deg) rotateY(720deg)}}
+@keyframes drift{from{translate:0 0}to{translate:30px -60px}}
+
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.brand{font-family:var(--display);font-weight:900;font-size:15px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.brand b{background:var(--gold);color:#3a2400;border-radius:10px;padding:4px 9px;box-shadow:0 4px 0 var(--t3d)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps button{border:0;background:rgba(255,255,255,.08);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;color:var(--muted)}
+.steps button[aria-current="true"]{background:var(--ink);color:var(--bg)}
+.steps button:disabled{opacity:.4;cursor:not-allowed}
+.icon-btn{border:0;background:rgba(255,255,255,.1);border-radius:12px;width:40px;height:40px;display:grid;place-items:center;font-weight:800}
+
+/* 3D buttons */
+.btn{--c:var(--gold);--cd:var(--t3d);--tc:#2f1d00;border:0;border-radius:16px;padding:14px 24px;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.02em;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c));color:var(--tc);
+  box-shadow:0 7px 0 var(--cd),0 14px 24px rgba(0,0,0,.35);transform:translateY(0);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 9px 0 var(--cd),0 18px 28px rgba(0,0,0,.4)}
+.btn:active{transform:translateY(6px);box-shadow:0 1px 0 var(--cd),0 4px 10px rgba(0,0,0,.3)}
+.btn.sky{--c:var(--sky);--cd:var(--t1d);--tc:#002a36}
+.btn.rose{--c:var(--rose);--cd:var(--t2d);--tc:#fff}
+.btn.ghost{--c:#5a46d6;--cd:#2e1f8c;--tc:#fff}
+.btn.sm{padding:9px 14px;font-size:13px;border-radius:12px}
+
+/* screens */
+.screen{animation:screenIn .6s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes screenIn{from{opacity:0;transform:perspective(900px) rotateX(18deg) translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+.extrude{text-shadow:1px 1px 0 #7a3cff,2px 2px 0 #6a2ef0,3px 3px 0 #5a22dc,4px 4px 0 #4b19c4,5px 5px 0 #3d12a8,6px 6px 0 #300c8c,8px 10px 18px rgba(0,0,0,.5)}
+.eyebrow{font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.lead{color:var(--muted);max-width:62ch;font-size:17px}
+
+/* intro */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;min-height:min(560px,72vh)}
+.hero h1{font-size:clamp(34px,6.4vw,74px);line-height:1.02;font-weight:900;margin:12px 0 16px}
+.hero h1 .g{color:var(--gold)}
+.hero .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+.cube-stage{perspective:1000px;display:grid;place-items:center;height:340px}
+.bigcube{--z:120px;width:240px;height:240px;position:relative;transform-style:preserve-3d;animation:bigspin 16s linear infinite}
+.bigcube .f{position:absolute;inset:0;display:grid;place-items:center;text-align:center;border-radius:24px;font-family:var(--display);font-weight:900;
+  border:3px solid rgba(255,255,255,.55);box-shadow:inset 0 0 40px rgba(255,255,255,.25);backface-visibility:visible;padding:18px}
+.bigcube .f small{display:block;font-family:var(--body);font-size:14px;font-weight:700;margin-top:6px;opacity:.9}
+.f1{background:linear-gradient(135deg,var(--gold),#ff8a00);color:#3a1c00;transform:translateZ(var(--z));font-size:72px}
+.f2{background:linear-gradient(135deg,var(--sky),#2a7bff);color:#00213a;transform:rotateY(90deg) translateZ(var(--z));font-size:44px}
+.f3{background:linear-gradient(135deg,var(--rose),#a51bff);color:#fff;transform:rotateY(180deg) translateZ(var(--z));font-size:26px}
+.f4{background:linear-gradient(135deg,var(--lime),#13b88a);color:#002b1f;transform:rotateY(-90deg) translateZ(var(--z));font-size:44px}
+.f5{background:linear-gradient(135deg,#a77bff,#5b2bff);color:#fff;transform:rotateX(90deg) translateZ(var(--z));font-size:22px}
+.f6{background:linear-gradient(135deg,#ff6b6b,#ffc72c);color:#3a1000;transform:rotateX(-90deg) translateZ(var(--z));font-size:22px}
+@keyframes bigspin{0%{transform:rotateX(-18deg) rotateY(0)}100%{transform:rotateX(-18deg) rotateY(360deg)}}
+.shadow-ell{width:220px;height:30px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.45),transparent 70%);margin-top:28px;animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.85);opacity:.7}}
+
+/* bio */
+.bio-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.bio-head h2{font-size:clamp(26px,4vw,42px)}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tcard{perspective:900px;height:210px;cursor:pointer}
+.tcard .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.4,1)}
+.tcard.flip .in{transform:rotateY(180deg)}
+.tcard .side{position:absolute;inset:0;border-radius:22px;padding:20px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:0 10px 0 rgba(0,0,0,.28),0 22px 40px rgba(0,0,0,.35)}
+.tcard .front{background:linear-gradient(150deg,var(--c1),var(--c2));color:var(--tc)}
+.tcard .back{background:var(--panel2);transform:rotateY(180deg);border:2px solid var(--c1);font-size:15px;font-weight:600;justify-content:center}
+.tcard .yr{font-family:var(--display);font-weight:900;font-size:44px;line-height:1}
+.tcard .ttl{font-weight:800;font-size:17px}
+.tcard .hint{font-size:12px;font-weight:700;opacity:.75;letter-spacing:.06em;text-transform:uppercase}
+.quote{margin-top:26px;border-radius:24px;padding:24px 26px;background:linear-gradient(120deg,rgba(255,199,44,.18),rgba(255,79,147,.18));border:2px solid rgba(255,199,44,.45);
+  display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.quote .mark{font-family:var(--display);font-size:68px;line-height:.6;color:var(--gold)}
+.quote p{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(17px,2.2vw,22px);line-height:1.45}
+.quote cite{display:block;margin-top:8px;font-family:var(--body);font-style:normal;font-size:14px;color:var(--muted)}
+.works{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.works span{background:rgba(255,255,255,.1);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.next-row{display:flex;justify-content:flex-end;margin-top:28px;gap:12px;flex-wrap:wrap}
+
+/* teams */
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:22px;align-items:start}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.panel h3{font-size:19px;margin-bottom:6px}
+label{font-weight:700;font-size:14px;color:var(--muted)}
+textarea{width:100%;min-height:280px;resize:vertical;margin-top:8px;border-radius:16px;border:2px solid var(--line);background:rgba(0,0,0,.25);padding:14px;font-size:16px;line-height:1.6}
+textarea:focus{border-color:var(--sky);outline:none}
+.small{font-size:13px;color:var(--muted)}
+.err{color:#ffb3c9;font-weight:700;font-size:14px;min-height:20px;margin-top:8px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.team{border-radius:22px;padding:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 28%,transparent),rgba(0,0,0,.15));border:2px solid var(--tc);min-height:220px;
+  transform-style:preserve-3d;animation:teamIn .7s cubic-bezier(.2,1.3,.4,1) both;animation-delay:var(--d)}
+@keyframes teamIn{from{opacity:0;transform:perspective(700px) rotateY(-70deg) translateZ(-80px)}}
+.team input{width:100%;border:0;border-bottom:2px dashed color-mix(in srgb,var(--tc) 70%,#fff);background:transparent;font-family:var(--display);font-weight:700;font-size:17px;padding:4px 2px;color:var(--tc)}
+.team .cnt{font-size:12px;font-weight:800;color:var(--muted);margin:6px 0 10px;letter-spacing:.06em;text-transform:uppercase}
+.chips{display:flex;flex-direction:column;gap:7px}
+.chip{background:var(--tc);color:var(--tt);border-radius:12px;padding:7px 11px;font-weight:700;font-size:14px;box-shadow:0 4px 0 var(--tcd);
+  animation:deal .55s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*70ms + .3s);overflow-wrap:anywhere}
+@keyframes deal{from{opacity:0;transform:perspective(500px) translateY(-90px) rotateX(120deg) scale(.5)}}
+.empty-teams{display:grid;place-items:center;text-align:center;min-height:260px;border:2px dashed var(--line);border-radius:22px;color:var(--muted);padding:20px}
+.t1{--tc:var(--t1);--tcd:var(--t1d);--tt:#002a36}
+.t2{--tc:var(--t2);--tcd:var(--t2d);--tt:#fff}
+.t3{--tc:var(--t3);--tcd:var(--t3d);--tt:#2f1d00}
+
+/* board */
+.scorebar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:10px;margin-bottom:12px}
+.score{border-radius:18px;padding:10px 14px;background:linear-gradient(180deg,var(--tc),color-mix(in srgb,var(--tc) 65%,#000));color:var(--tt);box-shadow:0 6px 0 var(--tcd),0 10px 22px rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;transition:transform .3s}
+.score.active{transform:translateY(-4px) scale(1.03);outline:3px solid #fff;outline-offset:3px}
+.score .nm{font-family:var(--display);font-weight:700;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score .pts{font-family:var(--display);font-weight:900;font-size:28px;font-variant-numeric:tabular-nums;line-height:1}
+.score .adj{display:flex;flex-direction:column;gap:3px}
+.score .adj button{border:0;width:26px;height:22px;border-radius:7px;background:rgba(0,0,0,.18);color:inherit;font-weight:900;line-height:1}
+.turn{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.turn h2{font-size:clamp(20px,3vw,28px)}
+.turn .who{display:inline-block;padding:2px 12px;border-radius:10px;background:var(--tc);color:var(--tt)}
+.board{display:flex;flex-direction:column;gap:14px;perspective:1200px}
+.cat{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.catname{border-radius:18px;padding:14px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-family:var(--display);font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px}
+.catname .dot{width:14px;height:14px;border-radius:4px;background:var(--cc);box-shadow:0 0 14px var(--cc);flex:none;transform:rotate(45deg)}
+.tile{position:relative;height:84px;border:0;padding:0;background:transparent;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.4,.4,1)}
+.tile .fa,.tile .bk{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden;font-family:var(--display);font-weight:900}
+.tile .fa{background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 85%,#fff),var(--cc));color:#1b1040;font-size:30px;box-shadow:0 8px 0 color-mix(in srgb,var(--cc) 55%,#000),0 14px 24px rgba(0,0,0,.35)}
+.tile .bk{transform:rotateY(180deg);background:rgba(255,255,255,.06);border:2px dashed var(--line);color:var(--muted);font-size:13px;padding:6px;text-align:center}
+.tile .bk b{display:block;font-size:20px;color:var(--tc,#fff)}
+.tile:not(.used):hover{transform:translateY(-6px) rotateX(14deg)}
+.tile.used{transform:rotateY(180deg);cursor:default}
+.board-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:center}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,6,40,.72);backdrop-filter:blur(6px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-bottom,0px));overflow-y:auto;perspective:1200px}
+.qcard{width:min(760px,100%);border-radius:28px;padding:24px;background:linear-gradient(170deg,var(--panel2),#1c1260);border:2px solid var(--cc);
+  box-shadow:0 14px 0 rgba(0,0,0,.35),0 30px 80px rgba(0,0,0,.55),0 0 60px color-mix(in srgb,var(--cc) 35%,transparent);animation:qin .7s cubic-bezier(.2,1.3,.4,1)}
+@keyframes qin{from{opacity:0;transform:rotateX(-80deg) translateY(-60px) scale(.7)}}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.qtag{display:flex;gap:8px;flex-wrap:wrap}
+.qtag span{padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px;background:rgba(255,255,255,.1)}
+.qtag .pp{background:var(--cc);color:#1b1040}
+.qtag .tm{background:var(--tc);color:var(--tt)}
+.timer{position:relative;width:64px;height:64px;flex:none}
+.timer svg{transform:rotate(-90deg)}
+.timer .n{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
+.qtext{font-family:var(--display);font-weight:700;font-size:clamp(19px,2.8vw,27px);line-height:1.3;margin:4px 0 20px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{text-align:left;border:0;border-radius:16px;padding:14px 16px;font-weight:700;font-size:16px;background:rgba(255,255,255,.1);border:2px solid var(--line);
+  box-shadow:0 6px 0 rgba(0,0,0,.3);transition:transform .15s,background .2s;display:flex;gap:12px;align-items:center}
+.opt .k{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--cc);color:#1b1040;font-family:var(--display);font-weight:900;font-size:14px}
+.opt:hover:not(:disabled){transform:translateY(-3px);background:rgba(255,255,255,.16)}
+.opt:disabled{cursor:default}
+.opt.ok{background:linear-gradient(180deg,#45e88a,#13a85a);border-color:#b8ffd5;color:#00240f;animation:pop .5s}
+.opt.ok .k{background:#fff}
+.opt.bad{background:linear-gradient(180deg,#ff6b8b,#c21d4b);border-color:#ffc0cf;animation:shake .5s}
+.opt.dim{opacity:.45}
+@keyframes pop{40%{transform:scale(1.06) translateZ(30px)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.result{margin-top:18px;border-radius:18px;padding:14px 16px;font-weight:600;display:grid;gap:12px}
+.result.ok{background:rgba(69,232,138,.15);border:1px solid rgba(69,232,138,.5)}
+.result.bad{background:rgba(255,79,147,.14);border:1px solid rgba(255,79,147,.5)}
+.result .big{font-family:var(--display);font-weight:900;font-size:20px}
+.result .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* winner */
+.win{text-align:center}
+.win h2{font-size:clamp(30px,5.6vw,60px);margin:10px 0 6px}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,2vw,22px);margin:40px auto 10px;perspective:1000px;max-width:760px}
+.pcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pcol .pname{font-family:var(--display);font-weight:700;font-size:clamp(13px,2vw,18px);overflow-wrap:anywhere}
+.pcol .ppts{font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.crown{font-size:44px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-6deg)}}
+.block{width:100%;position:relative;transform-style:preserve-3d;transform:rotateX(14deg);animation:rise 1.2s cubic-bezier(.2,1.2,.4,1) both;animation-delay:var(--d)}
+.block .fr{height:var(--h);border-radius:14px 14px 4px 4px;background:linear-gradient(180deg,var(--tc),color-mix(in srgb,var(--tc) 55%,#000));display:grid;place-items:start center;padding-top:14px;
+  font-family:var(--display);font-weight:900;font-size:clamp(30px,6vw,56px);color:var(--tt);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.block .tp{position:absolute;left:0;right:0;top:0;height:34px;background:color-mix(in srgb,var(--tc) 70%,#fff);transform-origin:top;transform:rotateX(90deg);border-radius:12px 12px 0 0}
+@keyframes rise{from{transform:rotateX(14deg) scaleY(0);transform-origin:bottom;opacity:0}to{transform-origin:bottom}}
+.members{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px;text-align:left}
+.members .team{min-height:0;animation:none}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;min-height:0}
+  .cube-stage{height:300px}
+  .timeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .setup{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .timeline{grid-template-columns:1fr}
+  .tcard{height:180px}
+  .teams,.members{grid-template-columns:1fr}
+  .team{min-height:0}
+  .cat{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .catname{grid-column:1/-1;padding:10px 14px}
+  .tile{height:70px}
+  .tile .fa{font-size:24px}
+  .opts{grid-template-columns:1fr}
+  .scorebar{gap:6px}
+  .score{padding:8px 9px;flex-direction:column;align-items:stretch;text-align:center}
+  .score .nm{font-size:11px}
+  .score .pts{font-size:22px}
+  .score .adj{flex-direction:row;justify-content:center}
+  .bigcube{--z:95px;width:190px;height:190px}
+  .f1{font-size:56px}
+  .quote{grid-template-columns:1fr}
+  .quote .mark{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+<div id="scene" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><b>185</b> Ыбырай Алтынсарин</div>
+    <nav class="steps" aria-label="Ойын кезеңдері">
+      <button data-go="intro">Басы</button>
+      <button data-go="bio">Өмірбаяны</button>
+      <button data-go="teams">Топтар</button>
+      <button data-go="board" id="navBoard">Ойын</button>
+      <button data-go="final" id="navFinal">Жеңімпаз</button>
+    </nav>
+    <button class="icon-btn" id="soundBtn" aria-label="Дыбысты қосу/өшіру" title="Дыбыс">🔈</button>
+  </header>
+
+  <main id="app"></main>
+</div>
+
+<div class="modal" id="modal" hidden></div>
+
+<script>
+/* ---------- data ---------- */
+const BIO = [
+  {yr:"1841", t:"Туған жері", c1:"#ffc72c", c2:"#ff8a00", tc:"#3a1c00",
+   b:"1841 жылы 2 қарашада (ескіше 20 қазан) қазіргі Қостанай облысы жерінде дүниеге келген. Әкесі ерте қайтыс болып, атасы Балғожа бидің тәрбиесінде өсті."},
+  {yr:"1850", t:"Орынбордағы оқу", c1:"#1fd6f5", c2:"#2a7bff", tc:"#00213a",
+   b:"1850–1857 жылдары Орынбордағы шекаралық комиссия жанындағы қазақ балаларына арналған мектепте оқып, орыс тілін және әр түрлі ғылымды үйренді."},
+  {yr:"1864", t:"Алғашқы мектеп", c1:"#ff4f93", c2:"#a51bff", tc:"#fff",
+   b:"1864 жылы 8 қаңтарда Торғайда қазақ балаларына арналған алғашқы мектепті ашты. «Кел, балалар, оқылық!» деп жастарды білімге шақырды."},
+  {yr:"1879", t:"Хрестоматия", c1:"#7bf26a", c2:"#13b88a", tc:"#002b1f",
+   b:"«Қазақ хрестоматиясы» мен «Қазақтарға орыс тілін үйретудің бастауыш құралы» оқулықтарын шығарды. Сол жылы Торғай облысы мектептерінің инспекторы болып тағайындалды."},
+  {yr:"1887", t:"Қыздар мектебі", c1:"#a77bff", c2:"#5b2bff", tc:"#fff",
+   b:"Ырғызда қазақ қыздарына арналған алғашқы интернатты мектепті ашты. Қолөнер, ауыл шаруашылығы мектептерін ұйымдастырды, кітапханалар ашты."},
+  {yr:"1889", t:"Мол мұра", c1:"#ff6b6b", c2:"#ffc72c", tc:"#3a1000",
+   b:"1889 жылы 17 шілдеде 47 жасында өмірден өтті. Оның атымен мектептер, оқу орындары аталады, үздік ұстаздарға «Ыбырай Алтынсарин» медалі беріледі."}
+];
+const WORKS = ["Кел, балалар, оқылық!","Өнер-білім бар жұрттар","Бай баласы мен жарлы баласы","Таза бұлақ","Өрмекші, құмырсқа, қарлығаш","Әке мен бала","Қыпшақ Сейітқұл","Аурудан аяған күштірек"];
+
+const CATS = [
+  {name:"Өмірбаяны", cc:"#1fd6f5", items:[
+    {p:10,q:"Ыбырай Алтынсарин қай жылы дүниеге келген?",o:["1841","1845","1838","1850"],a:0,n:"Ол 1841 жылы туған, сондықтан 2026 жылы 185 жылдығы аталып өтеді."},
+    {p:20,q:"Ыбырайды жастайынан кім тәрбиелеп өсірді?",o:["Атасы Балғожа би","Шоқан Уәлиханов","Ағасы","Ауыл молдасы"],a:0,n:"Әкесі ерте қайтыс болғандықтан, атасы Балғожа би тәрбиеледі."},
+    {p:30,q:"Ыбырай 1850–1857 жылдары қай қаладағы мектепте оқыды?",o:["Омбы","Орынбор","Қазан","Ташкент"],a:1,n:"Орынбордағы шекаралық комиссия жанындағы мектепте оқыды."}
+  ]},
+  {name:"Ағартушылық", cc:"#ff4f93", items:[
+    {p:10,q:"1864 жылы Ыбырай алғашқы қазақ мектебін қай жерде ашты?",o:["Қостанайда","Ырғызда","Торғайда","Алматыда"],a:2,n:"1864 жылы 8 қаңтарда Торғайда ашылды."},
+    {p:20,q:"1887 жылы Ырғызда Ыбырай қандай мектеп ашты?",o:["Әскери училище","Қыздар мектебі","Музыка мектебі","Медресе"],a:1,n:"Бұл қазақ қыздарына арналған алғашқы интернатты мектеп болды."},
+    {p:30,q:"1879 жылы Ыбырай қандай қызметке тағайындалды?",o:["Болыс","Генерал-губернатор","Торғай облысы мектептерінің инспекторы","Сот"],a:2,n:"Инспектор ретінде ол облыста көптеген мектеп ашты."}
+  ]},
+  {name:"Шығармалары", cc:"#ffc72c", items:[
+    {p:10,q:"«Кел, балалар, оқылық!» өлеңінің авторы кім?",o:["Абай Құнанбайұлы","Ыбырай Алтынсарин","Жамбыл Жабаев","Мағжан Жұмабаев"],a:1,n:"Бұл өлең балаларды оқуға, білімге шақырады."},
+    {p:20,q:"Ыбырайдың 1879 жылы шыққан әйгілі кітабы қайсы?",o:["«Қара сөздер»","«Оян, қазақ!»","«Маса»","«Қазақ хрестоматиясы»"],a:3,n:"«Қара сөздер» – Абайдың, «Оян, қазақ!» – М. Дулатовтың, «Маса» – А. Байтұрсынұлының шығармасы."},
+    {p:30,q:"Төмендегілердің қайсысы Ыбырай Алтынсариннің шығармасы?",o:["«Таза бұлақ»","«Ақбілек»","«Құлагер»","«Абай жолы»"],a:0,n:"«Таза бұлақ» – Ыбырайдың табиғат пен тазалық туралы шығармасы."}
+  ]},
+  {name:"Ойлан, тап!", cc:"#7bf26a", items:[
+    {p:10,q:"«Өнер-білім бар жұрттар» өлеңі адамдарды неге шақырады?",o:["Саудаға","Өнер-білім үйренуге","Соғысқа","Көшпелі өмірге"],a:1,n:"«Өнер-білім бар жұрттар тастан сарай салғызды...» – білімнің күшін көрсетеді."},
+    {p:20,q:"«Бай баласы мен жарлы баласы» әңгімесінің негізгі ойы қандай?",o:["Байлық бәрін шешеді","Саяхатқа шықпау керек","Еңбек пен өнер байлықтан қымбат","Достықтың керегі жоқ"],a:2,n:"Еңбекке үйренген бала қиын жағдайда жол тауып, досын да аман алып қалады."},
+    {p:30,q:"«Өрмекші, құмырсқа, қарлығаш» әңгімесі нені үйретеді?",o:["Еңбекқорлық пен табандылықты","Ұйқыны көп қылуды","Жануарлардан қорқуды","Ойынды бірінші қоюды"],a:0,n:"Жалқау бала кішкентай жәндіктердің тынымсыз еңбегін көріп, сабақ алады."}
+  ]},
+  {name:"Мұрасы", cc:"#a77bff", items:[
+    {p:10,q:"2026 жылы Ыбырай Алтынсариннің туғанына неше жыл толады?",o:["175","180","185","190"],a:2,n:"1841 + 185 = 2026."},
+    {p:20,q:"«Ыбырай Алтынсарин» медалі кімдерге беріледі?",o:["Спортшыларға","Үздік педагогтарға","Дәрігерлерге","Әскерилерге"],a:1,n:"Бұл медаль білім беру саласында ерекше еңбек сіңірген ұстаздарға беріледі."},
+    {p:30,q:"Ыбырай қазақ балаларын оқыту үшін қай графика негізінде жазуды ұсынды?",o:["Латын графикасы","Араб графикасы","Орыс (кирилл) графикасы","Көне түркі жазуы"],a:2,n:"Ол қазақ тілінің дыбыстарына бейімделген орыс графикасы негізіндегі әліпбиді қолданды."}
+  ]}
+];
+const SAMPLE = ["Айару","Нұрсұлтан","Аружан","Ерасыл","Медина","Алихан","Томирис","Санжар","Дана","Әділет","Інжу","Бекзат","Жансая","Арсен","Аяулым"];
+const TEAM_CLASSES = ["t1","t2","t3"];
+const DEFAULT_TEAM_NAMES = ["Таза бұлақ","Өнер","Білім"];
+const TIME = 30;
+
+/* ---------- state ---------- */
+let S = {
+  screen:"intro",
+  names: SAMPLE.join("\n"),
+  teams: null, // [{name, members:[], score}]
+  turn:0, used:{}, // key "c-i" -> team index or -1
+  sound:true
+};
+let timerId=null;
+
+/* ---------- audio ---------- */
+let AC=null;
+function tone(freq,dur=.15,type="sine",vol=.15,delay=0){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime+delay, o=AC.createOscillator(), g=AC.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02);
+  }catch(e){}
+}
+const sfx={
+  click:()=>tone(660,.08,"triangle",.1),
+  ok:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.22,"triangle",.14,i*.09))},
+  bad:()=>{tone(220,.3,"sawtooth",.09);tone(160,.4,"sawtooth",.08,.15)},
+  tick:()=>tone(1200,.04,"square",.04),
+  deal:(i)=>tone(400+i*25,.07,"triangle",.07,i*.07),
+  fanfare:()=>{[392,523,659,784,659,784,1046].forEach((f,i)=>tone(f,.3,"triangle",.15,i*.14))}
+};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const totalQ=CATS.reduce((s,c)=>s+c.items.length,0);
+const usedCount=()=>Object.keys(S.used).length;
+
+/* ---------- ambient 3D scene ---------- */
+(function scene(){
+  const cols=["#1fd6f5","#ff4f93","#ffc72c","#7bf26a","#a77bff"];
+  const sc=$("#scene");let h="";
+  for(let i=0;i<11;i++){
+    const s=24+Math.random()*60;
+    h+=`<div class="fcube" style="left:${Math.random()*95}%;top:${Math.random()*95}%;--s:${s}px;--c:${cols[i%5]};--d:${14+Math.random()*16}s;animation-delay:-${Math.random()*20}s">${"<i></i>".repeat(6)}</div>`;
+  }
+  sc.innerHTML=h;
+})();
+
+/* ---------- navigation ---------- */
+function go(screen){
+  if(screen==="board"&&!S.teams){screen="teams"}
+  if(screen==="final"&&!S.teams){screen="teams"}
+  S.screen=screen;sfx.click();render();window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+$("#soundBtn").addEventListener("click",()=>{S.sound=!S.sound;$("#soundBtn").textContent=S.sound?"🔈":"🔇";sfx.click()});
+
+function render(){
+  document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===S.screen?"true":"false"));
+  $("#navBoard").disabled=!S.teams;$("#navFinal").disabled=!S.teams;
+  const app=$("#app");
+  app.innerHTML=({intro:viewIntro,bio:viewBio,teams:viewTeams,board:viewBoard,final:viewFinal})[S.screen]();
+  bind[S.screen]&&bind[S.screen]();
+}
+
+/* ---------- views ---------- */
+function viewIntro(){
+  return `<section class="screen hero">
+    <div>
+      <div class="eyebrow">1841 – 2026 · Зияткерлік ойын</div>
+      <h1 class="extrude">Ыбырай Алтынсарин <span class="g">185</span> жыл</h1>
+      <p class="lead">Ұлы ағартушы, ұстаз, жазушы Ыбырай Алтынсариннің туғанына 185 жыл толуына арналған білім бәйгесі. Сынып үш топқа бөлінеді, 5 бөлім бойынша 15 сұраққа жауап береді, ең көп ұпай жинаған топ жеңеді.</p>
+      <div class="row">
+        <button class="btn" data-go2="bio">Танысудан бастаймыз</button>
+        <button class="btn ghost" data-go2="teams">Топқа бөлу</button>
+      </div>
+    </div>
+    <div class="cube-stage">
+      <div>
+        <div class="bigcube" id="bigcube">
+          <div class="f f1">185<small>жыл</small></div>
+          <div class="f f2">1841<small>туған жылы</small></div>
+          <div class="f f3">Кел, балалар, оқылық!</div>
+          <div class="f f4">1864<small>алғашқы мектеп</small></div>
+          <div class="f f5">Ұстаз</div>
+          <div class="f f6">Ағартушы</div>
+        </div>
+        <div class="shadow-ell"></div>
+      </div>
+    </div>
+  </section>`;
+}
+function viewBio(){
+  return `<section class="screen">
+    <div class="bio-head">
+      <div><div class="eyebrow">Кішкене мағлұмат</div><h2 class="extrude">Ұлы ағартушының өмір жолы</h2></div>
+      <p class="small">Картаны басып, аударыңыз 👆</p>
+    </div>
+    <div class="timeline">
+      ${BIO.map((b,i)=>`<div class="tcard" tabindex="0" role="button" aria-label="${b.yr}: ${esc(b.t)}" style="--c1:${b.c1};--c2:${b.c2};--tc:${b.tc}">
+        <div class="in">
+          <div class="side front"><div class="hint">Карта ${i+1} / 6</div><div><div class="yr">${b.yr}</div><div class="ttl">${esc(b.t)}</div></div></div>
+          <div class="side back">${esc(b.b)}</div>
+        </div></div>`).join("")}
+    </div>
+    <blockquote class="quote">
+      <div class="mark">“</div>
+      <p>Кел, балалар, оқылық,<br>Оқығанды көңілге тоқылық!<br>Оқысаңыз, балалар,<br>Шамнан шырақ жағылар.<cite>Ыбырай Алтынсарин</cite></p>
+    </blockquote>
+    <div class="works">${WORKS.map(w=>`<span>«${esc(w)}»</span>`).join("")}</div>
+    <div class="next-row"><button class="btn sky" data-go2="teams">Топқа бөлуге өту →</button></div>
+  </section>`;
+}
+function teamCards(teams,editable){
+  return teams.map((t,i)=>`<div class="team ${TEAM_CLASSES[i]}" style="--d:${i*120}ms">
+    ${editable?`<input id="tname${i}" value="${esc(t.name)}" aria-label="${i+1}-топтың атауы">`:`<h3 style="color:var(--tc);font-size:17px">${esc(t.name)}</h3>`}
+    <div class="cnt">${t.members.length} оқушы</div>
+    <div class="chips">${t.members.map((m,j)=>`<div class="chip" style="--i:${j*3+i}">${esc(m)}</div>`).join("")}</div>
+  </div>`).join("");
+}
+function viewTeams(){
+  return `<section class="screen">
+    <div class="bio-head"><div><div class="eyebrow">1-қадам</div><h2 class="extrude">Үш топқа бөлеміз</h2></div></div>
+    <div class="setup">
+      <div class="panel">
+        <h3>Оқушылар тізімі</h3>
+        <label for="names">Әр жолға бір оқушының аты-жөнін жазыңыз</label>
+        <textarea id="names" spellcheck="false">${esc(S.names)}</textarea>
+        <div class="small" id="countInfo"></div>
+        <div class="err" id="err" role="alert"></div>
+        <div class="btnrow">
+          <button class="btn" id="splitBtn">🎲 Топқа бөлу</button>
+          <button class="btn ghost sm" id="clearBtn">Тазалау</button>
+          <button class="btn ghost sm" id="sampleBtn">Үлгі тізім</button>
+        </div>
+      </div>
+      <div>
+        <div id="teamsOut">${S.teams?`<div class="teams">${teamCards(S.teams,true)}</div>`:
+          `<div class="empty-teams"><div><div style="font-size:42px">🎲</div><b>Тізімді енгізіп, «Топқа бөлу» батырмасын басыңыз.</b><br>Оқушылар кездейсоқ ретпен үш топқа тең бөлінеді. Тізімдегі есімдер үлгі ретінде берілген.</div></div>`}</div>
+        <div class="next-row">${S.teams?`<button class="btn ghost sm" id="resplitBtn">Қайта бөлу</button><button class="btn rose" id="startBtn">Ойынды бастау →</button>`:""}</div>
+      </div>
+    </div>
+  </section>`;
+}
+function scoreBar(){
+  return `<div class="scorebar">${S.teams.map((t,i)=>`<div class="score ${TEAM_CLASSES[i]} ${i===S.turn?"active":""}">
+    <div style="min-width:0"><div class="nm">${esc(t.name)}</div><div class="pts">${t.score}</div></div>
+    <div class="adj"><button data-adj="${i}" data-v="10" aria-label="${esc(t.name)}: +10">+</button><button data-adj="${i}" data-v="-10" aria-label="${esc(t.name)}: −10">−</button></div>
+  </div>`).join("")}</div>`;
+}
+function viewBoard(){
+  const t=S.teams[S.turn];
+  return `<section class="screen">
+    ${scoreBar()}
+    <div class="turn"><h2>Кезек: <span class="who ${TEAM_CLASSES[S.turn]}">${esc(t.name)}</span></h2>
+      <div class="small">Ашылған сұрақ: <b>${usedCount()}</b> / ${totalQ}</div></div>
+    <div class="board">
+      ${CATS.map((c,ci)=>`<div class="cat" style="--cc:${c.cc}">
+        <div class="catname"><span class="dot"></span>${esc(c.name)}</div>
+        ${c.items.map((it,ii)=>{const k=ci+"-"+ii,u=S.used[k];const done=u!==undefined;
+          return `<button class="tile ${done?"used":""}" data-q="${k}" ${done?'tabindex="-1" aria-disabled="true"':""} aria-label="${esc(c.name)}, ${it.p} ұпай">
+            <span class="fa">${it.p}</span>
+            <span class="bk ${u>=0?TEAM_CLASSES[u]:""}">${u>=0?`<span>${esc(S.teams[u].name)}<b>+${it.p}</b></span>`:"Ұпай жоқ"}</span>
+          </button>`}).join("")}
+      </div>`).join("")}
+    </div>
+    <div class="board-foot">
+      <span class="small">Бал батырмалары (+/−) арқылы жүргізуші ұпайды қолмен түзете алады.</span>
+      <button class="btn rose" id="finishBtn">Нәтижені шығару 🏆</button>
+    </div>
+  </section>`;
+}
+function viewFinal(){
+  const ranked=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);
+  const top=ranked[0].score;const winners=ranked.filter(r=>r.score===top);
+  const order=[ranked[1],ranked[0],ranked[2]];
+  const hs=["170px","240px","120px"],places=["2","1","3"];
+  const title=winners.length>1?`Тең түсті: ${winners.map(w=>esc(w.name)).join(" және ")}!`:`Жеңімпаз — «${esc(winners[0].name)}»!`;
+  return `<section class="screen win">
+    <div class="eyebrow">Ыбырай Алтынсарин 185 · Білім бәйгесінің қорытындысы</div>
+    <h2 class="extrude">${title}</h2>
+    <p class="lead" style="margin:0 auto">«Өнер-білім бар жұрттар тастан сарай салғызды». Барлық қатысушыға рақмет!</p>
+    <div class="podium">
+      ${order.map((r,k)=>`<div class="pcol ${TEAM_CLASSES[r.i]}">
+        ${r.score===top?'<div class="crown">👑</div>':'<div style="height:44px"></div>'}
+        <div class="pname">${esc(r.name)}</div><div class="ppts">${r.score} ұпай</div>
+        <div class="block" style="--h:${hs[k]};--d:${[300,700,0][k]}ms"><div class="tp"></div><div class="fr">${r.score===top?1:places[k]}</div></div>
+      </div>`).join("")}
+    </div>
+    <div class="members">${teamCards(S.teams,false)}</div>
+    <div class="next-row" style="justify-content:center">
+      <button class="btn ghost" id="backBoard">← Тақтаға оралу</button>
+      <button class="btn" id="newGame">Жаңа ойын</button>
+    </div>
+  </section>`;
+}
+
+/* ---------- bindings ---------- */
+const bind={
+  intro(){
+    document.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>go(b.dataset.go2));
+    const cube=$("#bigcube"),stage=document.querySelector(".cube-stage");
+    stage.addEventListener("pointermove",e=>{const r=stage.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      stage.style.transform=`rotateY(${x*16}deg) rotateX(${-y*16}deg)`});
+    stage.addEventListener("pointerleave",()=>stage.style.transform="");
+    stage.style.transition="transform .3s";
+  },
+  bio(){
+    document.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>go(b.dataset.go2));
+    document.querySelectorAll(".tcard").forEach(c=>{
+      const f=()=>{c.classList.toggle("flip");sfx.click()};
+      c.onclick=f;c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}};
+    });
+  },
+  teams(){
+    const ta=$("#names");
+    const upd=()=>{S.names=ta.value;const n=parseNames().length;$("#countInfo").textContent=`Барлығы: ${n} оқушы${n>=3?` · әр топта ~${Math.floor(n/3)}–${Math.ceil(n/3)} оқушы`:""}`};
+    ta.oninput=upd;upd();
+    $("#splitBtn").onclick=split;
+    $("#clearBtn").onclick=()=>{ta.value="";upd();ta.focus()};
+    $("#sampleBtn").onclick=()=>{ta.value=SAMPLE.join("\n");upd()};
+    if(S.teams){
+      $("#resplitBtn").onclick=split;
+      $("#startBtn").onclick=()=>{saveNames();S.turn=0;go("board")};
+      S.teams.forEach((t,i)=>$("#tname"+i).oninput=e=>t.name=e.target.value.trim()||DEFAULT_TEAM_NAMES[i]);
+    }
+  },
+  board(){
+    document.querySelectorAll(".tile:not(.used)").forEach(b=>b.onclick=()=>openQ(b.dataset.q));
+    document.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{S.teams[+b.dataset.adj].score+= +b.dataset.v;sfx.click();render()});
+    $("#finishBtn").onclick=()=>go("final");
+  },
+  final(){
+    $("#backBoard").onclick=()=>go("board");
+    $("#newGame").onclick=()=>{S.teams.forEach(t=>t.score=0);S.used={};S.turn=0;go("teams")};
+    sfx.fanfare();confetti();
+  }
+};
+function parseNames(){return S.names.split(/\r?\n|,|;/).map(s=>s.trim()).filter(Boolean)}
+function saveNames(){S.teams&&S.teams.forEach((t,i)=>{const el=$("#tname"+i);if(el)t.name=el.value.trim()||DEFAULT_TEAM_NAMES[i]})}
+function split(){
+  S.names=$("#names").value;const list=parseNames();
+  if(list.length<3){$("#err").textContent="Үш топқа бөлу үшін кемінде 3 оқушының есімін енгізіңіз.";sfx.bad();return}
+  const old=S.teams?S.teams.map(t=>t.name):DEFAULT_TEAM_NAMES;
+  saveNames();const names=S.teams?S.teams.map(t=>t.name):old;
+  const sh=shuffle(list);const teams=[0,1,2].map(i=>({name:names[i],members:[],score:0}));
+  // random team gets the extra members, so the first team isn't always biggest
+  const start=Math.floor(Math.random()*3);
+  sh.forEach((n,i)=>teams[(i+start)%3].members.push(n));
+  S.teams=teams;S.used={};S.turn=0;
+  render();for(let i=0;i<Math.min(list.length,16);i++)sfx.deal(i);
+}
+
+/* ---------- question modal ---------- */
+function openQ(key){
+  const [ci,ii]=key.split("-").map(Number);const c=CATS[ci],it=c.items[ii];
+  const team=S.turn,tcls=TEAM_CLASSES[team];
+  const order=shuffle(it.o.map((o,i)=>i));
+  const m=$("#modal");m.hidden=false;sfx.click();
+  const R=26,C=2*Math.PI*R;
+  m.innerHTML=`<div class="qcard ${tcls}" style="--cc:${c.cc}" role="dialog" aria-modal="true" aria-labelledby="qt">
+    <div class="qtop">
+      <div class="qtag"><span>${esc(c.name)}</span><span class="pp">${it.p} ұпай</span><span class="tm">${esc(S.teams[team].name)}</span></div>
+      <div class="timer"><svg width="64" height="64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="7"/>
+        <circle id="ring" cx="32" cy="32" r="${R}" fill="none" stroke="${c.cc}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear"/></svg>
+        <div class="n" id="tnum">${TIME}</div></div>
+    </div>
+    <div class="qtext" id="qt">${esc(it.q)}</div>
+    <div class="opts">${order.map((oi,k)=>`<button class="opt" data-oi="${oi}"><span class="k">${"ABCD"[k]}</span><span>${esc(it.o[oi])}</span></button>`).join("")}</div>
+    <div id="res"></div>
+  </div>`;
+  let left=TIME;const ring=$("#ring");
+  clearInterval(timerId);
+  timerId=setInterval(()=>{left--;$("#tnum").textContent=left;ring.style.strokeDashoffset=C*(1-left/TIME);
+    if(left<=5&&left>0)sfx.tick();
+    if(left<=0){clearInterval(timerId);finish(-1)}},1000);
+  m.querySelectorAll(".opt").forEach(b=>b.onclick=()=>finish(+b.dataset.oi));
+  m.querySelector(".opt").focus();
+
+  function finish(pick){
+    clearInterval(timerId);
+    const ok=pick===it.a;
+    m.querySelectorAll(".opt").forEach(b=>{const oi=+b.dataset.oi;b.disabled=true;
+      if(oi===it.a)b.classList.add("ok");else if(oi===pick)b.classList.add("bad");else b.classList.add("dim")});
+    if(ok){S.teams[team].score+=it.p;S.used[key]=team;sfx.ok();miniBurst()}else{S.used[key]=-1;sfx.bad()}
+    const nextTeam=(team+1)%3;S.turn=nextTeam;
+    const last=usedCount()>=totalQ;
+    $("#res").innerHTML=`<div class="result ${ok?"ok":"bad"}">
+      <div class="big">${ok?`Дұрыс! «${esc(S.teams[team].name)}» тобына +${it.p} ұпай`:(pick<0?"Уақыт бітті!":"Қате жауап")}</div>
+      <div>${ok?"":`Дұрыс жауап: <b>${esc(it.o[it.a])}</b>. `}${esc(it.n)}</div>
+      <div class="row"><span class="small">${last?"Барлық сұрақ ашылды!":`Келесі кезек: «${esc(S.teams[nextTeam].name)}»`}</span>
+      <button class="btn sky sm" id="contBtn">${last?"Жеңімпазды анықтау 🏆":"Жалғастыру →"}</button></div></div>`;
+    const cb=$("#contBtn");cb.focus();
+    cb.onclick=()=>{m.hidden=true;m.innerHTML="";last?go("final"):render()};
+  }
+}
+
+/* ---------- confetti ---------- */
+const cv=$("#confetti"),cx=cv.getContext("2d");let parts=[],raf=null;
+function sizeCv(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener("resize",sizeCv);sizeCv();
+function spawn(n,x,y,spread){
+  const cols=["#1fd6f5","#ff4f93","#ffc72c","#7bf26a","#a77bff","#ffffff"];
+  for(let i=0;i<n;i++)parts.push({x:x??Math.random()*innerWidth,y:y??-20,vx:(Math.random()-.5)*spread,vy:(y!=null?-Math.random()*9-3:Math.random()*3+2),
+    r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,w:6+Math.random()*8,h:8+Math.random()*10,c:cols[i%cols.length],life:0,flip:Math.random()*6});
+  if(!raf)loop();
+}
+function loop(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(p=>{p.vy+=.18;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life++;p.flip+=.15;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.scale(Math.cos(p.flip),1);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});
+  parts=parts.filter(p=>p.y<innerHeight+40&&p.life<600);
+  raf=parts.length?requestAnimationFrame(loop):(cx.clearRect(0,0,innerWidth,innerHeight),null);
+}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  let k=0;const iv=setInterval(()=>{spawn(60,null,null,6);if(++k>6)clearInterval(iv)},350)}
+function miniBurst(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;spawn(90,innerWidth/2,innerHeight/2,16)}
+
+/* ---------- boot (keeps state across live updates) ---------- */
+function start(data){
+  if(data&&data.S)S=Object.assign(S,data.S);
+  $("#soundBtn").textContent=S.sound?"🔈":"🔇";
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
