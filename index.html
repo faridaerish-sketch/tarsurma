@@ -162,7 +162,10 @@ textarea:focus{border-color:var(--sky);outline:none}
 .tile .fa{background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 85%,#fff),var(--cc));color:#1b1040;font-size:30px;box-shadow:0 8px 0 color-mix(in srgb,var(--cc) 55%,#000),0 14px 24px rgba(0,0,0,.35)}
 .tile .bk{transform:rotateY(180deg);background:rgba(255,255,255,.06);border:2px dashed var(--line);color:var(--muted);font-size:13px;padding:6px;text-align:center}
 .tile .bk b{display:block;font-size:20px;color:var(--tc,#fff)}
-.tile:not(.used):hover{transform:translateY(-6px) rotateX(14deg)}
+.tile:not(.used):not(.locked):hover{transform:translateY(-6px) rotateX(14deg)}
+.tile.locked{opacity:.32;filter:grayscale(.7);cursor:not-allowed}
+.catname .cp{margin-left:auto;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--cc);color:#1b1040;white-space:nowrap}
+.cat.current .catname{border-color:var(--cc);box-shadow:0 0 0 2px var(--cc),0 0 24px color-mix(in srgb,var(--cc) 40%,transparent)}
 .tile.used{transform:rotateY(180deg);cursor:default}
 .board-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:center}
 
@@ -314,6 +317,8 @@ const CATS = [
     {p:30,q:"Ыбырай қазақ балаларын оқыту үшін қай графика негізінде жазуды ұсынды?",o:["Латын графикасы","Араб графикасы","Орыс (кирилл) графикасы","Көне түркі жазуы"],a:2,n:"Ол қазақ тілінің дыбыстарына бейімделген орыс графикасы негізіндегі әліпбиді қолданды."}
   ]}
 ];
+/* Әділдік үшін: бір бөлімдегі барлық сұрақтың ұпайы бірдей (10, 20, 30, 40, 50) */
+CATS.forEach((c,ci)=>c.items.forEach(it=>it.p=(ci+1)*10));
 const SAMPLE = ["Айару","Нұрсұлтан","Аружан","Ерасыл","Медина","Алихан","Томирис","Санжар","Дана","Әділет","Інжу","Бекзат","Жансая","Арсен","Аяулым"];
 const TEAM_CLASSES = ["t1","t2","t3"];
 const DEFAULT_TEAM_NAMES = ["Таза бұлақ","Өнер","Білім"];
@@ -391,7 +396,7 @@ function viewIntro(){
     <div>
       <div class="eyebrow">1841 – 2026 · Зияткерлік ойын</div>
       <h1 class="extrude">Ыбырай Алтынсарин <span class="g">185</span> жыл</h1>
-      <p class="lead">Ұлы ағартушы, ұстаз, жазушы Ыбырай Алтынсариннің туғанына 185 жыл толуына арналған білім бәйгесі. Сынып үш топқа бөлінеді, 5 бөлім бойынша 15 сұраққа жауап береді, ең көп ұпай жинаған топ жеңеді.</p>
+      <p class="lead">Ұлы ағартушы, ұстаз, жазушы Ыбырай Алтынсариннің туғанына 185 жыл толуына арналған білім бәйгесі. Сынып үш топқа бөлінеді. 5 бөлім бар: әр топ әр бөлімнен бір сұраққа жауап береді (10, 20, 30, 40, 50 ұпай), ең көп ұпай жинаған топ жеңеді.</p>
       <div class="row">
         <button class="btn" data-go2="bio">Танысудан бастаймыз</button>
         <button class="btn ghost" data-go2="teams">Топқа бөлу</button>
@@ -472,22 +477,23 @@ function scoreBar(){
 }
 function viewBoard(){
   const t=S.teams[S.turn];
+  const openCat=CATS.findIndex((c,ci)=>c.items.some((_,ii)=>S.used[ci+"-"+ii]===undefined));
   return `<section class="screen">
     ${scoreBar()}
     <div class="turn"><h2>Кезек: <span class="who ${TEAM_CLASSES[S.turn]}">${esc(t.name)}</span></h2>
       <div class="small">Ашылған сұрақ: <b>${usedCount()}</b> / ${totalQ}</div></div>
     <div class="board">
-      ${CATS.map((c,ci)=>`<div class="cat" style="--cc:${c.cc}">
-        <div class="catname"><span class="dot"></span>${esc(c.name)}</div>
-        ${c.items.map((it,ii)=>{const k=ci+"-"+ii,u=S.used[k];const done=u!==undefined;
-          return `<button class="tile ${done?"used":""}" data-q="${k}" ${done?'tabindex="-1" aria-disabled="true"':""} aria-label="${esc(c.name)}, ${it.p} ұпай">
+      ${CATS.map((c,ci)=>`<div class="cat ${ci===openCat?"current":""}" style="--cc:${c.cc}">
+        <div class="catname"><span class="dot"></span>${esc(c.name)}<span class="cp">${(ci+1)*10} ұпай</span></div>
+        ${c.items.map((it,ii)=>{const k=ci+"-"+ii,u=S.used[k];const done=u!==undefined;const locked=!done&&ci!==openCat;
+          return `<button class="tile ${done?"used":""} ${locked?"locked":""}" data-q="${k}" ${done||locked?'tabindex="-1" aria-disabled="true"':""} aria-label="${esc(c.name)}, ${it.p} ұпай${locked?", әзірге жабық":""}">
             <span class="fa">${it.p}</span>
             <span class="bk ${u>=0?TEAM_CLASSES[u]:""}">${u>=0?`<span>${esc(S.teams[u].name)}<b>+${it.p}</b></span>`:"Ұпай жоқ"}</span>
           </button>`}).join("")}
       </div>`).join("")}
     </div>
     <div class="board-foot">
-      <span class="small">Бал батырмалары (+/−) арқылы жүргізуші ұпайды қолмен түзете алады.</span>
+      <span class="small">Бөлімдер ретімен ашылады: әр топ әр бөлімнен бір сұраққа жауап береді, сондықтан ұпай мүмкіндігі бәріне бірдей. Жүргізуші +/− батырмаларымен ұпайды қолмен түзете алады.</span>
       <button class="btn rose" id="finishBtn">Нәтижені шығару 🏆</button>
     </div>
   </section>`;
@@ -548,7 +554,7 @@ const bind={
     }
   },
   board(){
-    document.querySelectorAll(".tile:not(.used)").forEach(b=>b.onclick=()=>openQ(b.dataset.q));
+    document.querySelectorAll(".tile:not(.used):not(.locked)").forEach(b=>b.onclick=()=>openQ(b.dataset.q));
     document.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{S.teams[+b.dataset.adj].score+= +b.dataset.v;sfx.click();render()});
     $("#finishBtn").onclick=()=>go("final");
   },
