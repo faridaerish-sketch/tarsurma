@@ -94,6 +94,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .pic{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column}
 .pic .em{line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .pic img.over{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;background:#fff}
+.pic img.over.fit{object-fit:contain;border-radius:0}
 .pic .lbl{font-size:26px;font-weight:900;color:#1f2a5a;margin-top:8px}
 .framed{border-radius:20px;box-shadow:0 6px 18px #0003;overflow:hidden;background:#fff}
 
@@ -290,9 +291,9 @@ button{font-family:inherit;cursor:pointer;border:none}
 // Сурет: img/ папкасында файл болса — сол шығады, болмаса эмодзи/сызба шығады.
 const T1 = [
  {q:'Біздің Отанымыз қалай аталады?', a:'Қазақстан', pic:()=>mapBox(560,null,[{n:'Астана',ll:[71.43,51.13],cls:'star',icon:'⭐'}])},
- {q:'Қазақстанның бас қаласы қай қала?', a:'Астана', pic:()=>pic('astana.jpg',`<svg width="200" height="320"><use href="#baiterek"/></svg>`,240,330,'Бәйтерек')},
+ {q:'Қазақстанның бас қаласы қай қала?', a:'Астана', pic:()=>pic('astana.jpg',`<svg width="200" height="320"><use href="#baiterek"/></svg>`,380,380,'Бәйтерек')},
  {q:'Қазақстанның мемлекеттік рәміздерін атаңдар.', a:'Ту, Елтаңба, Әнұран',
-   pic:()=>pic('tu.png',flagSvg(300),300,150,'Ту')+pic('eltanba.png',`<svg width="190" height="190"><use href="#emblem"/></svg>`,200,200,'Елтаңба')+pic('',`<span class="em" style="font-size:150px">🎶</span>`,200,200,'Әнұран',`id="anthemPic"`)},
+   pic:()=>pic('tu.png',flagSvg(400),400,200,'Ту')+pic('eltanba.png',`<svg width="190" height="190"><use href="#emblem"/></svg>`,250,250,'Елтаңба')+pic('',`<span class="em" style="font-size:170px">🎶</span>`,250,250,'Әнұран (басыңыз)',`id="anthemPic"`)},
  {q:'Біздің еліміздің туы қандай түсті?', a:'Көк 💙', pic:()=>pic('tu.png',flagSvg(460),460,230)},
  {q:'Қазақстан туының ортасында не бейнеленген?', a:'Күн мен қыран бүркіт ☀️🦅', pic:()=>pic('tu.png',flagSvg(460),460,230)},
  {q:'Отан дегеніміз не?', a:'Туған жеріміз, туған еліміз, отбасымыз', pic:()=>emo('🏞️','Туған жер')+emo('🇰🇿','Туған ел')+emo('👨‍👩‍👧‍👦','Отбасы')},
@@ -327,8 +328,8 @@ const T3 = [
 const T4 = [
  {q:'Біздің туған ауылымыз қалай аталады?', a:'Ақтан батыр', pic:()=>pic('aktan-batyr-auyly.jpg',`<span class="em" style="font-size:170px">🏡</span>`,360,300,'Туған ауылым')},
  {q:'Ауылымыз қай ауданға қарайды?', a:'Қазалы ауданы', pic:()=>mapBox(520,ZOOM1,[{n:'Қазалы ауданы',ll:KAZALY,cls:'hl'}],{river:true,aral:true})},
- {q:'Біздің өңірімізде қандай өзен ағып жатыр?', a:'Сырдария өзені 🌊', pic:()=>pic('syrdaria.jpg',`<span class="em" style="font-size:170px">🌊</span>`,360,300)+mapBox(440,ZOOM1,[{n:'Сырдария',ll:[64.1,45.2],cls:'hl'}],{river:true,aral:true,bigRiver:true})},
- {q:'Біздің өлкемізде қандай дақыл өсіріледі?', a:'Күріш 🌾', pic:()=>pic('kurish-alkaby.jpg',`<span class="em" style="font-size:170px">🌾</span>`,320,300)+pic('kurish.jpg',`<span class="em" style="font-size:170px">🍚</span>`,320,300)},
+ {q:'Біздің өңірімізде қандай өзен ағып жатыр?', a:'Сырдария өзені 🌊', pic:()=>pic('syrdaria.jpg',`<span class="em" style="font-size:170px">🌊</span>`,480,340)+mapBox(440,ZOOM1,[{n:'Сырдария',ll:[64.1,45.2],cls:'hl'}],{river:true,aral:true,bigRiver:true})},
+ {q:'Біздің өлкемізде қандай дақыл өсіріледі?', a:'Күріш 🌾', pic:()=>pic('kurish-alkaby.jpg',`<span class="em" style="font-size:170px">🌾</span>`,440,340)+pic('kurish.jpg',`<span class="em" style="font-size:170px">🍚</span>`,440,340)},
  {q:'Туған ауылымызды не үшін жақсы көреміз?', a:'Өйткені бұл – біздің туған жеріміз!', pic:()=>emo('🏡','')+emo('❤️','')},
 ];
 const T5 = [
@@ -379,7 +380,7 @@ const SND={
    ========================================================= */
 // img/ ішінде файл болса оны көрсетеді, болмаса fallback-ті
 function pic(file,fallback,w,h,label='',attr=''){
- const img=file?`<img class="over" src="img/${file}" alt="" onerror="this.remove()">`:'';
+ const img=file?`<img class="over${/\.png$/.test(file)?' fit':''}" src="img/${file}" alt="" onerror="this.remove()">`:'';
  return `<div class="pic" ${attr}><div class="framed" style="width:${w}px;height:${h}px;position:relative;display:flex;align-items:center;justify-content:center">${fallback}${img}</div>${label?`<div class="lbl">${label}</div>`:''}</div>`;
 }
 function emo(e,label){return `<div class="pic"><span class="em" style="font-size:170px">${e}</span>${label?`<div class="lbl">${label}</div>`:''}</div>`}
@@ -578,7 +579,7 @@ function buildPuzzle(){
 function flagStep(){
  SND.ok();$('#pzHint').textContent='Енді картаның ортасына көк байрақты қой! 🇰🇿';
  const ft=$('#flagTarget');ft.style.display='block';ft.style.left=(330+440-95)+'px';ft.style.top=(150+250-50)+'px';
- const f=document.createElement('div');f.id='flagPiece';f.innerHTML=flagSvg(180);f.style.left='660px';f.style.top='740px';$('#puzzle').appendChild(f);
+ const f=document.createElement('div');f.id='flagPiece';f.innerHTML=pic('tu.png',flagSvg(180),180,90);f.style.left='660px';f.style.top='740px';$('#puzzle').appendChild(f);
  drag(f,()=>{const L=parseFloat(f.style.left),T=parseFloat(f.style.top);
   if(Math.hypot(L-(330+440-90),T-(150+250-45))<110){f.style.left=(330+440-90)+'px';f.style.top=(150+250-45)+'px';ft.style.display='none';f.style.pointerEvents='none';
    SND.fanfare();confetti(120);$('#pzHint').innerHTML='«Мен – Қазақстанның кішкентай патриотымын!» 🇰🇿';return true}return false});
@@ -608,7 +609,7 @@ $('#openBtn').onclick=()=>{
 function openItems(){
  const box=$('#items');box.innerHTML='';
  const its=[
-  ['Ту',`<svg width="170" height="85"><use href="#flag"/></svg>`,170,110],
+  ['Ту',pic('tu.png',flagSvg(170),170,85),170,110],
   ['Глобус','<span class="em">🌍</span>',480,110],
   ['Карта',mapBox(170,null,[]),830,110],
   ['Жүрекше','<span class="em">❤️</span>',1140,110],
