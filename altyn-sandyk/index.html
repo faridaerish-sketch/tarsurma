@@ -411,41 +411,24 @@ addEventListener('resize',fit);fit();
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));$('#homeBtn').style.visibility=id==='hub'?'hidden':'visible'}
 
 /* ================= ДЫБЫС ================= */
+const AUD={}; /*AUD*/
 let AC=null;
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 function tone(f,d,type='sine',v=.18,w=0,f2){const a=ac();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+// Дыбыс эффектілері mp3 файл ретінде (барлық құрылғыда, телефонда да естіледі)
+function asrc(id){return AUD[id]||'audio/'+id+'.mp3'}
+function sfx(id,vol=1){if(!S.sound)return null;const a=new Audio(asrc(id));a.volume=vol;a.play().catch(()=>{});return a}
+// Батырма басылған сәтте «ашып» қою — кейін кідіріспен ойнату үшін (iPhone/iPad)
+function prep(id){const a=new Audio(asrc(id));a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false});return a}
+function playPrepped(a,vol=1){if(!a||!S.sound)return;a.muted=false;a.volume=vol;a.currentTime=0;a.play().catch(()=>{})}
 const SND={
- ok(){[784,988,1319,1568].forEach((f,i)=>tone(f,.35,'triangle',.17,i*.08))},
- bad(){tone(330,.35,'sine',.16,0,180)},
- reveal(){tone(300,.5,'sine',.12,0,900);[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.11,.3+i*.06))},
- whoosh(){tone(200,.4,'sawtooth',.04,0,1200)},
- clink(){tone(2093,.25,'sine',.12);tone(2637,.3,'sine',.08,.03)},
- magic(){for(let i=0;i<16;i++)tone(523*Math.pow(2,i/7),.4,'sine',.08,i*.07)},
- fanfare(){[[523,0],[659,.15],[784,.3],[1047,.5]].forEach(([f,w])=>{tone(f,.6,'triangle',.16,w);tone(f/2,.6,'sine',.1,w)});[1047,1319,1568].forEach(f=>tone(f,1.4,'triangle',.11,.85))},
- key(){[1568,1976,2349,3136].forEach((f,i)=>tone(f,.5,'sine',.1,i*.08))},
- lock(){tone(140,.12,'square',.12);tone(90,.25,'sine',.2,.05);tone(2400,.08,'square',.05,.02)},
- unlock(){tone(110,.18,'square',.14);tone(70,.4,'sine',.25,.08);tone(1800,.1,'square',.06,.18);tone(1200,.12,'square',.05,.26)}
+ ok(){sfx('s_ok',.8)}, bad(){sfx('s_bad',.8)}, reveal(){sfx('s_reveal',.8)}, whoosh(){sfx('s_whoosh',.7)},
+ clink(){sfx('s_clink',.8)}, magic(){sfx('s_magic',.8)}, fanfare(){sfx('s_fanfare',.9)}, key(){sfx('s_key',.8)}
 };
-// Сандық ашылғандағы әуен (музыкалық қорапша + аккордтар)
-function bell(f,w,d=1.6,v=.12){const a=ac();if(!a||!S.sound)return;const t=a.currentTime+w;
- [[1,v],[2,v*.35],[3.01,v*.12]].forEach(([m,vv])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vv,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d/m);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.1)})}
-function pad(fs,w,d,v=.035){const a=ac();if(!a||!S.sound)return;const t=a.currentTime+w;
- fs.forEach(f=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.setValueAtTime(v,t+d-.3);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)})}
-function openMusic(){
- const N={C4:261.6,D4:293.7,E4:329.6,F4:349.2,G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,F5:698.5,G5:784,A5:880,B5:987.8,C6:1046.5,D6:1174.7,E6:1318.5,G6:1568,C3:130.8,F3:174.6,G3:196,A3:220};
- const b=.3;
- for(let i=0;i<14;i++)bell(N.C5*Math.pow(2,i/7),i*.05,1,.05);
- const mel='E5 G5 C6 B5 A5 G5 E5 G5 F5 A5 D6 C6 B5 G5 B5 D6 C6 E6 G6 E6 D6 C6 B5 A5 G5 C6 E6 D6 C6 - - -'.split(' ');
- const t0=.8;mel.forEach((n,i)=>{if(n!=='-')bell(N[n],t0+i*b,i===mel.length-4?3:1.5,.13)});
- const ch=[[N.C3,N.C4,N.E4,N.G4],[N.A3,N.C4,N.E4,N.A4],[N.F3,N.C4,N.F4,N.A4],[N.G3,N.D4,N.G4,N.B4],[N.C3,N.C4,N.E4,N.G4],[N.F3,N.C4,N.F4,N.A4],[N.G3,N.D4,N.G4,N.B4],[N.C3,N.C4,N.E4,N.G4]];
- ch.forEach((c,i)=>{pad(c,t0+i*4*b,4*b+(i===7?1.5:.1));bell(c[0]*2,t0+i*4*b,1.2,.08)});
- [0,1,2,3].forEach(i=>bell(N.C6*[1,1.25,1.5,2][i],t0+32*b+i*.1,2.5,.07));
-}
+let MUSIC=null;
+function stopMusic(){if(MUSIC){MUSIC.pause();MUSIC=null}}
 
 /* ================= ДАУЫС ================= */
-const AUD={}; /*AUD*/
 let VO=null,VOQ=[],okN=0;
 const OK=()=>'ok'+(okN++%3);
 function say(...ids){stopVoice();if(!S.sound)return;VOQ=ids.flat().filter(Boolean);playNext()}
@@ -681,21 +664,23 @@ function drag(el,onDrop,onStart){
 const KEYHOLE=[864,490];
 $('#openBtn').onclick=()=>{
  ac();$('#openBtn').classList.add('hidden');['#tasks','#bonusBtn','#letterBtn'].forEach(s=>$(s).style.visibility='hidden');
- say('open');
+ stopVoice();
+ const KS=new Audio(asrc('s_keys'));if(S.sound)KS.play().catch(()=>{});
+ MUSIC=prep('s_music');const CL=[0,1,2,3].map(()=>prep('s_clink'));
  const G=document.createElement('div');G.id='lockGlow';G.style.left=KEYHOLE[0]+'px';G.style.top=KEYHOLE[1]+'px';stage.appendChild(G);
  const D=1250;
  S.done.forEach((_,i)=>setTimeout(()=>keyToLock(i,G),1200+i*D));
  const T=1200+5*D+300;
- setTimeout(()=>{SND.unlock();SND.magic();$('#hubBg').classList.add('shake');G.style.opacity=1;G.style.transform='scale(2.5)'},T);
+ setTimeout(()=>{$('#hubBg').classList.add('shake');G.style.opacity=1;G.style.transform='scale(2.5)'},T);
  setTimeout(()=>{$('#flash').style.opacity=1},T+1100);
- setTimeout(()=>{G.remove();show('final');$('#hubBg').classList.remove('shake');$('#flash').style.opacity=0;openMusic();starShower(3800);openItems(3400)},T+1700);
+ setTimeout(()=>{G.remove();show('final');$('#hubBg').classList.remove('shake');$('#flash').style.opacity=0;playPrepped(MUSIC,.9);starShower(3800);openItems(3400,CL)},T+1700);
 };
 function keyToLock(i,G){
  const sl=$('#slot'+i);const [x,y]=slotCenter(sl);sl.classList.remove('on');
  const k=document.createElement('div');k.className='flykey spinfly';k.innerHTML=keySvg();k.firstChild.style.cssText='width:100%;height:100%';
- k.style.left=(x-30)+'px';k.style.top=(y-55)+'px';k.style.transform='scale(.7)';stage.appendChild(k);SND.whoosh();
+ k.style.left=(x-30)+'px';k.style.top=(y-55)+'px';k.style.transform='scale(.7)';stage.appendChild(k);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{k.style.left=(KEYHOLE[0]-30)+'px';k.style.top=(KEYHOLE[1]-55)+'px';k.style.transform='scale(1.4) rotate(720deg)'}));
- setTimeout(()=>{k.style.transition='none';k.style.transform='scale(1.4)';k.classList.add('turn');G.style.opacity=.9;SND.lock();sparkle(KEYHOLE[0],KEYHOLE[1],8)},1000);
+ setTimeout(()=>{k.style.transition='none';k.style.transform='scale(1.4)';k.classList.add('turn');G.style.opacity=.9;sparkle(KEYHOLE[0],KEYHOLE[1],8)},1000);
  setTimeout(()=>{k.style.transition='opacity .35s, transform .35s';k.style.opacity=0;k.style.transform='scale(.6)';G.style.opacity=.35},1500);
  setTimeout(()=>k.remove(),1900);
 }
@@ -715,18 +700,18 @@ function starShower(dur){
   setTimeout(tick,70)};
  tick();
 }
-function openItems(base=700){
+function openItems(base=700,CL=[]){
  const box=$('#items');box.innerHTML='';
  const its=[['Ту',pic('tu.png',flagSvg(180),180,90),130,90],['Глобус','<span class="em">🌍</span>',470,60],['Карта',mapBox(180,null,[]),820,60],['Жүрекше','<span class="em">❤️</span>',1160,90]];
  its.forEach(([l,h,x,y],i)=>{
   const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="ib">${h}</div><div class="il">${l}</div>`;
   d.style.left='645px';d.style.top='330px';d.style.transform='scale(.1) rotateY(720deg)';d.style.opacity=0;box.appendChild(d);
-  setTimeout(()=>{d.style.left=x+'px';d.style.top=y+'px';d.style.transform='scale(1) rotateY(0)';d.style.opacity=1;bell(1047*[1,1.25,1.5,2][i],0,1.2,.1);sparkle(x+105,y+105,10)},base+i*900);
+  setTimeout(()=>{d.style.left=x+'px';d.style.top=y+'px';d.style.transform='scale(1) rotateY(0)';d.style.opacity=1;playPrepped(CL[i],.7);sparkle(x+105,y+105,10)},base+i*900);
  });
  setTimeout(()=>{confetti(180);const ft=$('#finalText');ft.classList.remove('hidden');ft.classList.add('pop');$('#finalBtns').classList.remove('hidden');say('final')},base+4*900+300);
 }
 $('#heartBtn').onclick=()=>{SND.reveal();say('heart');const h=$('#heartAns');h.classList.remove('hidden');h.style.animation='pop .7s cubic-bezier(.2,1.6,.4,1)';confetti(70)};
-$('#againBtn').onclick=()=>location.reload();
+$('#againBtn').onclick=()=>{stopMusic();location.reload()};
 
 /* ================= ЭФФЕКТТЕР ================= */
 function confetti(n){
@@ -745,8 +730,8 @@ function sparkle(x,y,n){
   setTimeout(()=>s.remove(),1000)}
 }
 
-$('#homeBtn').onclick=()=>{stopAnthem();stopVoice();document.getElementById('reward')?.remove();document.getElementById('jeke')?.remove();show('hub');buildHub()};
-$('#sndBtn').onclick=()=>{S.sound=!S.sound;$('#sndBtn').textContent=S.sound?'🔊':'🔇';if(!S.sound){if(anthem)anthem.pause();stopVoice()}};
+$('#homeBtn').onclick=()=>{stopAnthem();stopVoice();stopMusic();document.getElementById('reward')?.remove();document.getElementById('jeke')?.remove();show('hub');buildHub()};
+$('#sndBtn').onclick=()=>{S.sound=!S.sound;$('#sndBtn').textContent=S.sound?'🔊':'🔇';if(!S.sound){if(anthem)anthem.pause();stopVoice();stopMusic()}};
 $('#fsBtn').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
 
 buildHub();show('hub');
