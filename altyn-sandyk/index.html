@@ -137,6 +137,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
 @keyframes float3d{0%,100%{transform:translateY(0) rotateY(-6deg)}50%{transform:translateY(-10px) rotateY(6deg)}}
 .pic img.over{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
 .pic img.over.fit{object-fit:contain}
+.pic.playing .framed{box-shadow:0 0 0 8px #ffd23f,0 0 40px #ffd23f;animation:bounce .8s infinite}
 .pic .lbl{font-size:28px;font-weight:1000;color:#24205a;margin-top:12px;background:#fff;padding:2px 18px;border-radius:999px;box-shadow:0 4px 0 #0002}
 .framed{border-radius:26px;box-shadow:0 10px 0 #0002,0 14px 24px #0003;overflow:hidden;background:#fff;border:6px solid #fff;position:relative;display:flex;align-items:center;justify-content:center}
 
@@ -325,7 +326,7 @@ const T1 = [
  {q:'Біздің Отанымыз қалай аталады?', a:'Қазақстан 🇰🇿', pic:()=>mapBox(640,null,[{n:'Астана',ll:[71.43,51.13],cls:'star',icon:'⭐'}])},
  {q:'Қазақстанның бас қаласы қай қала?', a:'Астана', pic:()=>pic('astana.jpg','<span class="em" style="font-size:200px">🏙️</span>',420,400,'Бәйтерек')},
  {q:'Қазақстанның мемлекеттік рәміздерін атаңдар.', a:'Ту, Елтаңба, Әнұран',
-   pic:()=>pic('tu.png',flagSvg(420),420,210,'Ту')+pic('eltanba.png','',270,270,'Елтаңба')+pic('','<span class="em" style="font-size:170px">🎶</span>',270,270,'Әнұран',`id="anthemPic"`)},
+   pic:()=>pic('tu.png',flagSvg(420),420,210,'Ту')+pic('eltanba.png','',270,270,'Елтаңба')+pic('','<span class="em" style="font-size:170px">🎶</span>',270,270,'▶ Әнұран',`id="anthemPic" style="cursor:pointer"`)},
  {q:'Біздің еліміздің туы қандай түсті?', a:'Көк 💙', pic:()=>pic('tu.png',flagSvg(640),640,320)},
  {q:'Қазақстан туының ортасында не бейнеленген?', a:'Күн мен қыран бүркіт ☀️🦅', pic:()=>pic('tu.png',flagSvg(640),640,320)},
  {q:'Отан дегеніміз не?', a:'Туған жеріміз, туған еліміз, отбасымыз', pic:()=>emo('🏞️','Туған жер')+emo('🇰🇿','Туған ел')+emo('👨‍👩‍👧‍👦','Отбасы')},
@@ -466,7 +467,7 @@ function head(t,i,n,total){
 }
 function startTask(i){CUR=i;STEP=0;scr.style.setProperty('--c',TASKS[i].c);scr.style.setProperty('--cd',TASKS[i].cd);show('task');renderStep()}
 function renderStep(){const t=TASKS[CUR];if(t.type==='qa')renderQA(t);else if(t.type==='map')renderMap(t);else renderProv(t)}
-function nextStep(){SND.whoosh();STEP++;if(STEP>=TASKS[CUR].data.length)finishTask();else renderStep()}
+function nextStep(){stopAnthem();SND.whoosh();STEP++;if(STEP>=TASKS[CUR].data.length)finishTask();else renderStep()}
 function lastLbl(t,txt){return STEP===t.data.length-1?'🗝️ Кілтті алу!':txt}
 
 // Сұрақ-жауап: 3D аударылатын карточка
@@ -489,10 +490,13 @@ function renderQA(t){
  $('#nxBtn').onclick=nextStep;
 }
 let anthem=null;
+const ANTHEM_SRC='img/anuran.mp3';
+function anthemUI(on){const p=$('#anthemPic');if(!p)return;p.classList.toggle('playing',on);const l=p.querySelector('.lbl');if(l)l.textContent=on?'⏸ Әнұран':'▶ Әнұран'}
 function playAnthem(){
- if(!anthem){anthem=new Audio('img/anuran.mp3');anthem.onerror=()=>{anthem=null;SND.fanfare()}}
- if(anthem.paused)anthem.play().catch(()=>SND.fanfare());else anthem.pause();
+ if(!anthem){anthem=new Audio(ANTHEM_SRC);anthem.onended=()=>anthemUI(false);anthem.onerror=()=>{anthem=null;anthemUI(false);SND.fanfare()}}
+ if(anthem.paused){anthem.currentTime=0;anthem.play().then(()=>anthemUI(true)).catch(()=>SND.fanfare())}else{anthem.pause();anthemUI(false)}
 }
+function stopAnthem(){if(anthem&&!anthem.paused){anthem.pause();anthemUI(false)}}
 
 // 2-тапсырма: үлкен өнім + карта
 function renderMap(t){
@@ -649,7 +653,7 @@ function sparkle(x,y,n){
   setTimeout(()=>s.remove(),1000)}
 }
 
-$('#homeBtn').onclick=()=>{document.getElementById('reward')?.remove();show('hub');buildHub()};
+$('#homeBtn').onclick=()=>{stopAnthem();document.getElementById('reward')?.remove();show('hub');buildHub()};
 $('#sndBtn').onclick=()=>{S.sound=!S.sound;$('#sndBtn').textContent=S.sound?'🔊':'🔇';if(anthem&&!S.sound)anthem.pause()};
 $('#fsBtn').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
 
