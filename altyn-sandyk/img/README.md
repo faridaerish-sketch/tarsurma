@@ -39,3 +39,6 @@
 | bal.jpg | https://commons.wikimedia.org/wiki/File:Honey_from_jar.jpg |
 | syrdaria.jpg | https://commons.wikimedia.org/wiki/File:Syr_Darya_river.jpg |
 | kurish-alkaby.jpg | https://commons.wikimedia.org/wiki/File:Rice_Field.jpg |
+
+## Дауыс (audio/)
+`audio/` қалтасындағы қазақша дауыстар ISSAI KazakhTTS (Piper, `kk-issai-high`, F1 Raya) моделімен жасалды. Лицензия: CC-BY-4.0 — https://github.com/IS2AI/Kazakh_TTS

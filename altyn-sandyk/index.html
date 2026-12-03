@@ -214,6 +214,28 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
 #reward .btn{position:relative;z-index:2;margin-top:10px}
 .flykey{position:absolute;width:60px;height:110px;z-index:60;pointer-events:none;transition:all .9s cubic-bezier(.5,0,.3,1);filter:drop-shadow(0 0 16px #ffd84d)}
 .flykey svg{animation:coin .6s linear infinite}
+.flykey.spinfly{transition:left 1s cubic-bezier(.45,0,.3,1),top 1s cubic-bezier(.3,-.6,.5,1),transform 1s ease-in-out,opacity .4s}
+.flykey.turn svg{animation:turnKey .7s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes turnKey{0%{transform:rotate(0)}70%{transform:rotate(100deg)}100%{transform:rotate(90deg)}}
+#lockGlow{position:absolute;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;background:radial-gradient(#fff7b0,#ffd23f88 40%,#ffd23f00 70%);z-index:55;pointer-events:none;opacity:0;transition:opacity .4s,transform .4s}
+.gstar{position:absolute;z-index:20;pointer-events:none;left:0;top:0;will-change:transform,opacity}
+.gstar.s{width:62px;height:62px;background:radial-gradient(circle at 45% 40%,#fff 0,#fff59a 25%,#ffc400 55%,#e07800 90%);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.gstar.e{font-size:58px;filter:drop-shadow(0 0 12px #fff27a) drop-shadow(0 0 4px #fff)}
+#chestGlow{position:absolute;left:750px;top:380px;width:900px;height:600px;margin:-300px 0 0 -450px;border-radius:50%;background:radial-gradient(#fffbd8,#ffd23fcc 30%,#ffb30000 68%);z-index:9;pointer-events:none;opacity:0;transition:opacity .8s;mix-blend-mode:screen}
+
+/* дауыс батырмасы */
+.saybtn{position:absolute;left:24px;top:14px;width:92px;height:92px;border-radius:50%;border:0;font-size:48px;cursor:pointer;z-index:6;background:radial-gradient(circle at 35% 30%,#fff,#ffe58a 55%,#ffb300);box-shadow:0 8px 0 #c57a00,0 14px 22px #0005}
+.saybtn:active{transform:translateY(6px);box-shadow:0 2px 0 #c57a00}
+.saybtn.talk{animation:talk .5s ease-in-out infinite alternate}
+@keyframes talk{to{transform:scale(1.12)}}
+
+/* жеке жұмыс */
+#jeke{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 40%,#e9fbff,#7fe0ff 45%,#1f8bff)}
+#jeke .rays{position:absolute;width:1800px;height:1800px;background:repeating-conic-gradient(#fff6 0 9deg,#fff0 9deg 20deg);animation:spin 22s linear infinite;pointer-events:none}
+#jeke h2{font-size:130px;position:relative;z-index:2;animation:pop .9s cubic-bezier(.2,1.6,.4,1);--c:#ff8a00;--cd:#c45a00}
+#jeke .tools{position:relative;z-index:2;display:flex;gap:50px;margin:30px 0 50px}
+#jeke .tools .em{font-size:150px;display:inline-block;animation:float3d 3s ease-in-out infinite}
+#jeke .btn{position:relative;z-index:2;font-size:46px;padding:22px 60px}
 
 /* финал */
 #final .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:breathe 5s ease-in-out infinite}
@@ -303,6 +325,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
  <div class="screen" id="final">
   <img class="bg" src="img/sandyk-ashyk.jpg" alt="Ашылған сандық">
   <div class="rays"></div>
+  <div id="chestGlow"></div>
   <div id="items"></div>
   <div id="heartAns" class="hidden">❤️ Жүрекше — Отанды сүю!</div>
   <div id="finalText" class="t3d hidden">Менің Отаным – Қазақстан! ❤️</div>
@@ -399,8 +422,37 @@ const SND={
  clink(){tone(2093,.25,'sine',.12);tone(2637,.3,'sine',.08,.03)},
  magic(){for(let i=0;i<16;i++)tone(523*Math.pow(2,i/7),.4,'sine',.08,i*.07)},
  fanfare(){[[523,0],[659,.15],[784,.3],[1047,.5]].forEach(([f,w])=>{tone(f,.6,'triangle',.16,w);tone(f/2,.6,'sine',.1,w)});[1047,1319,1568].forEach(f=>tone(f,1.4,'triangle',.11,.85))},
- key(){[1568,1976,2349,3136].forEach((f,i)=>tone(f,.5,'sine',.1,i*.08))}
+ key(){[1568,1976,2349,3136].forEach((f,i)=>tone(f,.5,'sine',.1,i*.08))},
+ lock(){tone(140,.12,'square',.12);tone(90,.25,'sine',.2,.05);tone(2400,.08,'square',.05,.02)},
+ unlock(){tone(110,.18,'square',.14);tone(70,.4,'sine',.25,.08);tone(1800,.1,'square',.06,.18);tone(1200,.12,'square',.05,.26)}
 };
+// Сандық ашылғандағы әуен (музыкалық қорапша + аккордтар)
+function bell(f,w,d=1.6,v=.12){const a=ac();if(!a||!S.sound)return;const t=a.currentTime+w;
+ [[1,v],[2,v*.35],[3.01,v*.12]].forEach(([m,vv])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vv,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d/m);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.1)})}
+function pad(fs,w,d,v=.035){const a=ac();if(!a||!S.sound)return;const t=a.currentTime+w;
+ fs.forEach(f=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.setValueAtTime(v,t+d-.3);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)})}
+function openMusic(){
+ const N={C4:261.6,D4:293.7,E4:329.6,F4:349.2,G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,F5:698.5,G5:784,A5:880,B5:987.8,C6:1046.5,D6:1174.7,E6:1318.5,G6:1568,C3:130.8,F3:174.6,G3:196,A3:220};
+ const b=.3;
+ for(let i=0;i<14;i++)bell(N.C5*Math.pow(2,i/7),i*.05,1,.05);
+ const mel='E5 G5 C6 B5 A5 G5 E5 G5 F5 A5 D6 C6 B5 G5 B5 D6 C6 E6 G6 E6 D6 C6 B5 A5 G5 C6 E6 D6 C6 - - -'.split(' ');
+ const t0=.8;mel.forEach((n,i)=>{if(n!=='-')bell(N[n],t0+i*b,i===mel.length-4?3:1.5,.13)});
+ const ch=[[N.C3,N.C4,N.E4,N.G4],[N.A3,N.C4,N.E4,N.A4],[N.F3,N.C4,N.F4,N.A4],[N.G3,N.D4,N.G4,N.B4],[N.C3,N.C4,N.E4,N.G4],[N.F3,N.C4,N.F4,N.A4],[N.G3,N.D4,N.G4,N.B4],[N.C3,N.C4,N.E4,N.G4]];
+ ch.forEach((c,i)=>{pad(c,t0+i*4*b,4*b+(i===7?1.5:.1));bell(c[0]*2,t0+i*4*b,1.2,.08)});
+ [0,1,2,3].forEach(i=>bell(N.C6*[1,1.25,1.5,2][i],t0+32*b+i*.1,2.5,.07));
+}
+
+/* ================= ДАУЫС ================= */
+const AUD={}; /*AUD*/
+let VO=null,VOQ=[],okN=0;
+const OK=()=>'ok'+(okN++%3);
+function say(...ids){stopVoice();if(!S.sound)return;VOQ=ids.flat().filter(Boolean);playNext()}
+function playNext(){const id=VOQ.shift();const sb=$('#sayBtn');if(!id){VO=null;sb&&sb.classList.remove('talk');return}
+ const a=new Audio(AUD[id]||'audio/'+id+'.mp3');VO=a;sb&&sb.classList.add('talk');
+ a.onended=a.onerror=()=>{if(VO===a)playNext()};a.play().catch(()=>{if(VO===a){VO=null;sb&&sb.classList.remove('talk')}})}
+function stopVoice(){VOQ=[];if(VO){VO.onended=VO.onerror=null;VO.pause();VO=null}$('#sayBtn')?.classList.remove('talk')}
 
 /* ================= КӨМЕКШІЛЕР ================= */
 function pic(file,fallback,w,h,label='',attr=''){
@@ -454,8 +506,8 @@ function openLetter(){
   <p>«Сәлеметсіңдер ме, ақылды балақайлар! Мен – <b>Сиқырлы сандықпын</b>. Менің ішімде <b>Қазақстан</b> атты ғажайып елдің құпиясы жасырылған. Бірақ мен оңайлықпен ашылмаймын. Мені ашу үшін сендер бірнеше сиқырлы тапсырманы орындап, білімдеріңді көрсету керексіңдер. Әр тапсырмадан кейін бір <b>алтын кілтке</b> ие боласыңдар. Барлық кілтті жинасаңдар, менің ең үлкен құпиям ашылады!»</p>
   <p style="margin-top:20px;color:#d4570a;font-weight:1000;font-size:34px">Балалар, сиқырлы сандықты ашуға дайынсыңдар ма?</p>
   <div class="row"><button class="btn green bounce" id="readyBtn">Иә! Дайынбыз! 🙌</button></div></div>`;
- stage.appendChild(m);
- $('#readyBtn').onclick=()=>{SND.ok();confetti(50);m.remove();S.letter=true;buildHub()};
+ stage.appendChild(m);say('letter');
+ $('#readyBtn').onclick=()=>{stopVoice();SND.ok();confetti(50);m.remove();S.letter=true;buildHub()};
 }
 
 /* ================= ТАПСЫРМАЛАР ================= */
@@ -466,8 +518,11 @@ function head(t,i,n,total){
   <div class="stars">${Array.from({length:total},(_,k)=>`<i class="em ${k<n?'on':''} ${k===n?'cur':''}">⭐</i>`).join('')}</div>`;
 }
 function startTask(i){CUR=i;STEP=0;scr.style.setProperty('--c',TASKS[i].c);scr.style.setProperty('--cd',TASKS[i].cd);show('task');renderStep()}
-function renderStep(){const t=TASKS[CUR];if(t.type==='qa')renderQA(t);else if(t.type==='map')renderMap(t);else renderProv(t)}
-function nextStep(){stopAnthem();SND.whoosh();STEP++;if(STEP>=TASKS[CUR].data.length)finishTask();else renderStep()}
+function renderStep(){const t=TASKS[CUR];if(t.type==='qa')renderQA(t);else if(t.type==='map')renderMap(t);else renderProv(t);
+ const q='q'+CUR+'_'+STEP;const sb=document.createElement('button');sb.className='saybtn';sb.id='sayBtn';sb.title='Сұрақты қайта тыңдау';sb.textContent='🔊';
+ sb.onclick=e=>{e.stopPropagation();ac();say(q)};tc.appendChild(sb);
+ say(STEP===0?['t'+CUR,q]:[q])}
+function nextStep(){stopAnthem();stopVoice();SND.whoosh();STEP++;if(STEP>=TASKS[CUR].data.length){if(CUR===3)jekeJumys();else finishTask()}else renderStep()}
 function lastLbl(t,txt){return STEP===t.data.length-1?'🗝️ Кілтті алу!':txt}
 
 // Сұрақ-жауап: 3D аударылатын карточка
@@ -482,9 +537,9 @@ function renderQA(t){
  const reveal=()=>{
   if($('#flip').classList.contains('on'))return;
   SND.reveal();$('#flip').classList.add('on');
-  setTimeout(()=>{const a=$('#qans');if(!a)return;a.textContent=d.a;a.classList.add('pop');SND.ok();sparkle(750,780,10)},650);
+  setTimeout(()=>{const a=$('#qans');if(!a)return;a.textContent=d.a;a.classList.add('pop');SND.ok();sparkle(750,780,10);say(OK(),'a'+CUR+'_'+STEP)},650);
   $('#revBtn').classList.add('hidden');$('#nxBtn').classList.remove('hidden');
-  const an=$('#anthemPic');if(an)an.onclick=e=>{e.stopPropagation();playAnthem()};
+  const an=$('#anthemPic');if(an)an.onclick=e=>{e.stopPropagation();stopVoice();playAnthem()};
  };
  $('#revBtn').onclick=reveal;$('#flip').onclick=reveal;
  $('#nxBtn').onclick=nextStep;
@@ -514,9 +569,9 @@ function renderMap(t){
    tc.querySelectorAll('.pin.tap').forEach(q=>{if(q!==pinEl)q.style.opacity=.3});
    tc.querySelectorAll('.choices .btn').forEach(q=>{if(q!==btn)q.style.opacity=.35});
    flyProduct(d,pinEl);$('#prod').classList.add('spin');
-   const pr=document.createElement('div');pr.className='praise';pr.textContent='⭐ Жарайсың!';$('#mc').appendChild(pr);
+   say(OK(),'a1_'+STEP);const pr=document.createElement('div');pr.className='praise';pr.textContent='⭐ Жарайсың!';$('#mc').appendChild(pr);
    setTimeout(()=>$('#t2next').classList.remove('hidden'),900);
-  }else{SND.bad();[pinEl,btn].forEach(el=>{el.classList.add('bad','shake');setTimeout(()=>el.classList.remove('shake'),500)})}
+  }else{SND.bad();say('bad');[pinEl,btn].forEach(el=>{el.classList.add('bad','shake');setTimeout(()=>el.classList.remove('shake'),500)})}
  };
  tc.querySelectorAll('.pin.tap').forEach(p=>p.onclick=()=>pick(p.dataset.n));
  tc.querySelectorAll('.choices .btn').forEach(b=>b.onclick=()=>pick(b.dataset.n));
@@ -544,23 +599,31 @@ function renderProv(t){
  tc.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
   if(solved)return;const k=+b.dataset.k;
   if(k===d.a){solved=true;SND.ok();b.classList.add('ok');tc.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.classList.add('bad')});
-   const bl=$('#blank');bl.textContent=d.o[k][0];bl.classList.add('fill');const r=rel(b);sparkle(r.x+r.w/2,r.y+r.h/2,14);
+   say(OK(),'a4_'+STEP);const bl=$('#blank');bl.textContent=d.o[k][0];bl.classList.add('fill');const r=rel(b);sparkle(r.x+r.w/2,r.y+r.h/2,14);
    $('#nxBtn').classList.remove('hidden')}
-  else{SND.bad();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500)}
+  else{SND.bad();say('bad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500)}
  });
  $('#nxBtn').onclick=nextStep;
 }
 
 // Тапсырма аяқталды
-function finishTask(){
+function jekeJumys(){
+ const j=document.createElement('div');j.id='jeke';
+ j.innerHTML=`<div class="rays"></div><h2 class="t3d">Жеке жұмыс</h2>
+  <div class="tools"><span class="em">✏️</span><span class="em" style="animation-delay:-1s">📝</span><span class="em" style="animation-delay:-2s">🖍️</span></div>
+  <button class="btn green bounce" id="jarBtn">👏 Жарайсыңдар!</button>`;
+ stage.appendChild(j);SND.magic();say('jeke');
+ $('#jarBtn').onclick=()=>{ac();j.remove();finishTask('jarai')};
+}
+function finishTask(voice){
  const t=TASKS[CUR],already=S.done[CUR];
  const r=document.createElement('div');r.id='reward';
  r.innerHTML=`<div class="rays"></div><h2 class="t3d">Жарайсыңдар! 🎉</h2><div class="sub">${t.done}</div>
   <div class="kwrap">${keySvg('bigkey')}</div><div class="sub">${already?'Бұл кілт сандықта бар!':'Алтын кілт – сендерге!'}</div>
   <button class="btn green bounce" id="takeKey">🗝️ Кілтті сандыққа апару</button>`;
- stage.appendChild(r);SND.key();confetti(80);
+ stage.appendChild(r);SND.key();confetti(voice?160:80);say(voice||'reward');
  $('#takeKey').onclick=()=>{
-  r.remove();show('hub');
+  stopVoice();r.remove();show('hub');
   if(already){buildHub();return}
   S.done[CUR]=true;const i=CUR;buildHub();const slot=$('#slot'+i);slot.classList.remove('on');
   flyKey(750,520,slot,()=>{slot.classList.add('on');SND.clink();const c=slotCenter(slot);sparkle(c[0],c[1],12)})
@@ -618,22 +681,51 @@ function drag(el,onDrop,onStart){
 const KEYHOLE=[864,490];
 $('#openBtn').onclick=()=>{
  ac();$('#openBtn').classList.add('hidden');['#tasks','#bonusBtn','#letterBtn'].forEach(s=>$(s).style.visibility='hidden');
- S.done.forEach((_,i)=>setTimeout(()=>{const sl=$('#slot'+i);const [x,y]=slotCenter(sl);sl.classList.remove('on');flyKey(x,y,null,()=>{SND.clink();sparkle(KEYHOLE[0],KEYHOLE[1],6)},KEYHOLE)},i*450));
- setTimeout(()=>{SND.magic();$('#hubBg').classList.add('shake')},5*450+700);
- setTimeout(()=>{$('#flash').style.opacity=1},5*450+1700);
- setTimeout(()=>{show('final');$('#hubBg').classList.remove('shake');$('#flash').style.opacity=0;SND.fanfare();openItems()},5*450+2300);
+ say('open');
+ const G=document.createElement('div');G.id='lockGlow';G.style.left=KEYHOLE[0]+'px';G.style.top=KEYHOLE[1]+'px';stage.appendChild(G);
+ const D=1250;
+ S.done.forEach((_,i)=>setTimeout(()=>keyToLock(i,G),1200+i*D));
+ const T=1200+5*D+300;
+ setTimeout(()=>{SND.unlock();SND.magic();$('#hubBg').classList.add('shake');G.style.opacity=1;G.style.transform='scale(2.5)'},T);
+ setTimeout(()=>{$('#flash').style.opacity=1},T+1100);
+ setTimeout(()=>{G.remove();show('final');$('#hubBg').classList.remove('shake');$('#flash').style.opacity=0;openMusic();starShower(3800);openItems(3400)},T+1700);
 };
-function openItems(){
+function keyToLock(i,G){
+ const sl=$('#slot'+i);const [x,y]=slotCenter(sl);sl.classList.remove('on');
+ const k=document.createElement('div');k.className='flykey spinfly';k.innerHTML=keySvg();k.firstChild.style.cssText='width:100%;height:100%';
+ k.style.left=(x-30)+'px';k.style.top=(y-55)+'px';k.style.transform='scale(.7)';stage.appendChild(k);SND.whoosh();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{k.style.left=(KEYHOLE[0]-30)+'px';k.style.top=(KEYHOLE[1]-55)+'px';k.style.transform='scale(1.4) rotate(720deg)'}));
+ setTimeout(()=>{k.style.transition='none';k.style.transform='scale(1.4)';k.classList.add('turn');G.style.opacity=.9;SND.lock();sparkle(KEYHOLE[0],KEYHOLE[1],8)},1000);
+ setTimeout(()=>{k.style.transition='opacity .35s, transform .35s';k.style.opacity=0;k.style.transform='scale(.6)';G.style.opacity=.35},1500);
+ setTimeout(()=>k.remove(),1900);
+}
+function starShower(dur){
+ const cg=$('#chestGlow');cg.style.opacity=1;setTimeout(()=>cg.style.opacity=.45,dur);
+ const X=750,Y=400,t0=performance.now();
+ const tick=()=>{const el=performance.now()-t0;if(el>dur)return;
+  const n=el<dur*.6?6:3;
+  for(let i=0;i<n;i++){const s=document.createElement('div');const emo=Math.random()<.6;
+   s.className='gstar '+(emo?'e em':'s');if(emo)s.textContent=['⭐','🌟','✨'][i%3];
+   const sz=.6+Math.random()*1.1,dx=(Math.random()-.5)*1500,up=300+Math.random()*420,fall=500+Math.random()*350,rot=(Math.random()-.5)*900,d=1800+Math.random()*1300;
+   stage.appendChild(s);
+   s.animate([{transform:`translate(${X}px,${Y}px) scale(.2) rotate(0)`,opacity:1},
+     {transform:`translate(${X+dx*.5}px,${Y-up}px) scale(${sz}) rotate(${rot/2}deg)`,opacity:1,offset:.42,easing:'ease-in'},
+     {transform:`translate(${X+dx*.9}px,${Y-up+fall+150}px) scale(${sz*.9}) rotate(${rot*.9}deg)`,opacity:1,offset:.85},
+     {transform:`translate(${X+dx}px,${Y-up+fall+300}px) scale(${sz*.8}) rotate(${rot}deg)`,opacity:0}],{duration:d,easing:'cubic-bezier(.15,.75,.35,1)',fill:'forwards'}).onfinish=()=>s.remove()}
+  setTimeout(tick,70)};
+ tick();
+}
+function openItems(base=700){
  const box=$('#items');box.innerHTML='';
  const its=[['Ту',pic('tu.png',flagSvg(180),180,90),130,90],['Глобус','<span class="em">🌍</span>',470,60],['Карта',mapBox(180,null,[]),820,60],['Жүрекше','<span class="em">❤️</span>',1160,90]];
  its.forEach(([l,h,x,y],i)=>{
   const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="ib">${h}</div><div class="il">${l}</div>`;
   d.style.left='645px';d.style.top='330px';d.style.transform='scale(.1) rotateY(720deg)';d.style.opacity=0;box.appendChild(d);
-  setTimeout(()=>{d.style.left=x+'px';d.style.top=y+'px';d.style.transform='scale(1) rotateY(0)';d.style.opacity=1;SND.ok();sparkle(x+105,y+105,10)},700+i*700);
+  setTimeout(()=>{d.style.left=x+'px';d.style.top=y+'px';d.style.transform='scale(1) rotateY(0)';d.style.opacity=1;bell(1047*[1,1.25,1.5,2][i],0,1.2,.1);sparkle(x+105,y+105,10)},base+i*900);
  });
- setTimeout(()=>{confetti(180);const ft=$('#finalText');ft.classList.remove('hidden');ft.classList.add('pop');$('#finalBtns').classList.remove('hidden')},700+4*700+300);
+ setTimeout(()=>{confetti(180);const ft=$('#finalText');ft.classList.remove('hidden');ft.classList.add('pop');$('#finalBtns').classList.remove('hidden');say('final')},base+4*900+300);
 }
-$('#heartBtn').onclick=()=>{SND.reveal();const h=$('#heartAns');h.classList.remove('hidden');h.style.animation='pop .7s cubic-bezier(.2,1.6,.4,1)';confetti(70)};
+$('#heartBtn').onclick=()=>{SND.reveal();say('heart');const h=$('#heartAns');h.classList.remove('hidden');h.style.animation='pop .7s cubic-bezier(.2,1.6,.4,1)';confetti(70)};
 $('#againBtn').onclick=()=>location.reload();
 
 /* ================= ЭФФЕКТТЕР ================= */
@@ -653,8 +745,8 @@ function sparkle(x,y,n){
   setTimeout(()=>s.remove(),1000)}
 }
 
-$('#homeBtn').onclick=()=>{stopAnthem();document.getElementById('reward')?.remove();show('hub');buildHub()};
-$('#sndBtn').onclick=()=>{S.sound=!S.sound;$('#sndBtn').textContent=S.sound?'🔊':'🔇';if(anthem&&!S.sound)anthem.pause()};
+$('#homeBtn').onclick=()=>{stopAnthem();stopVoice();document.getElementById('reward')?.remove();document.getElementById('jeke')?.remove();show('hub');buildHub()};
+$('#sndBtn').onclick=()=>{S.sound=!S.sound;$('#sndBtn').textContent=S.sound?'🔊':'🔇';if(!S.sound){if(anthem)anthem.pause();stopVoice()}};
 $('#fsBtn').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
 
 buildHub();show('hub');
