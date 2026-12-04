@@ -375,11 +375,6 @@ const T3 = [
  {q:'Біздің ауылымыз қалай аталады?', a:'Ақтан батыр ауылы', pic:()=>pic('aktan-batyr-auyly.jpg','<span class="em" style="font-size:170px">🏡</span>',440,330)+mapBox(440,ZOOM2,[{n:'Ақтан батыр',ll:AKTAN,cls:'hl star',icon:'⭐'}],{river:true,aral:true})},
  {q:'Біздің ауылымыз қай батырдың есімімен аталған?', a:'Ақтан Ақайұлы', pic:()=>pic('aktan-akaiuly.jpg','<span class="em" style="font-size:170px">🐎</span>',520,354,'Ақтан батыр')},
 ];
-const T4 = [
- {q:'Біздің өңірімізде қандай өзен ағып жатыр?', a:'Сырдария өзені 🌊', pic:()=>pic('syrdaria.jpg','<span class="em" style="font-size:170px">🌊</span>',500,360)+mapBox(440,ZOOM1,[{n:'Сырдария',ll:[64.1,45.2],cls:'hl'}],{river:true,aral:true,bigRiver:true})},
- {q:'Біздің өлкемізде қандай дақыл өсіріледі?', a:'Күріш 🌾', pic:()=>pic('kurish-alkaby.jpg','<span class="em" style="font-size:170px">🌾</span>',460,360)+pic('kurish.jpg','<span class="em" style="font-size:170px">🍚</span>',460,360)},
- {q:'Туған ауылымызды не үшін жақсы көреміз?', a:'Өйткені бұл – біздің туған жеріміз! ❤️', pic:()=>pic('aktan-batyr-auyly.jpg','',460,345)+emo('❤️','')},
-];
 const T5 = [
  {pre:'Отан – оттан да ',a:0,o:[['ыстық','🔥'],['суық','❄️'],['биік','🏔️']]},
  {pre:'Туған жердей жер болмас, туған елдей ',a:1,o:[['ай болмас','🌙'],['ел болмас','👨‍👩‍👧‍👦'],['су болмас','💧']]},
@@ -391,7 +386,7 @@ const TASKS = [
  {t:'Кім тапқыр?', ic:'🤔', c:'#1f8bff', cd:'#0b5fc0', title:'«Кім тапқыр?»', type:'qa', data:T1, done:'«Отаным – Қазақстан»'},
  {t:'Қай облыстың байлығы?', ic:'💎', c:'#ff8a00', cd:'#c45a00', title:'«Қай облыстың байлығы?»', type:'map', data:T2, done:'«Қазақстан – бай өлке»'},
  {t:'Сиқырлы карта', ic:'🗺️', c:'#16c15a', cd:'#0b8a3b', title:'«Сиқырлы карта»', type:'qa', data:T3, done:'«Менің туған өлкем»'},
- {t:'Туған жерім – Ақтан батыр', ic:'🏡', c:'#00b8d4', cd:'#007f96', title:'«Туған жерім – Ақтан батыр»', type:'qa', data:T4, done:'«Туған жерім – Ақтан батыр»'},
+ {t:'Жеке жұмыс', ic:'✏️', c:'#00b8d4', cd:'#007f96', title:'«Жеке жұмыс»', type:'jeke', data:[], done:'«Жеке жұмыс»'},
  {t:'Мақалдың жалғасын тап', ic:'📜', c:'#a64dff', cd:'#6a1fc0', title:'«Мақалдың жалғасын тап»', type:'prov', data:T5, done:'«Отан – оттан да ыстық»'},
 ];
 
@@ -494,12 +489,12 @@ function head(t,i,n,total){
  return `<div class="thead"><span class="badge">${i+1}</span><span class="ribbon t3d">${t.title}</span></div>
   <div class="stars">${Array.from({length:total},(_,k)=>`<i class="em ${k<n?'on':''} ${k===n?'cur':''}">⭐</i>`).join('')}</div>`;
 }
-function startTask(i){CUR=i;STEP=0;scr.style.setProperty('--c',TASKS[i].c);scr.style.setProperty('--cd',TASKS[i].cd);show('task');renderStep()}
+function startTask(i){CUR=i;STEP=0;if(TASKS[i].type==='jeke'){show('task');tc.innerHTML='';jekeJumys();return}scr.style.setProperty('--c',TASKS[i].c);scr.style.setProperty('--cd',TASKS[i].cd);show('task');renderStep()}
 function renderStep(){const t=TASKS[CUR];if(t.type==='qa')renderQA(t);else if(t.type==='map')renderMap(t);else renderProv(t);
  const q='q'+CUR+'_'+STEP;const sb=document.createElement('button');sb.className='saybtn';sb.id='sayBtn';sb.title='Сұрақты қайта тыңдау';sb.textContent='🔊';
  sb.onclick=e=>{e.stopPropagation();ac();say(q)};tc.appendChild(sb);
  say(STEP===0?['t'+CUR,q]:[q])}
-function nextStep(){stopAnthem();stopVoice();SND.whoosh();STEP++;if(STEP>=TASKS[CUR].data.length){if(CUR===3)jekeJumys();else finishTask()}else renderStep()}
+function nextStep(){stopAnthem();stopVoice();SND.whoosh();STEP++;if(STEP>=TASKS[CUR].data.length)finishTask();else renderStep()}
 function lastLbl(t,txt){return STEP===t.data.length-1?'🗝️ Кілтті алу!':txt}
 
 // Сұрақ-жауап: 3D аударылатын карточка
