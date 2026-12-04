@@ -12,7 +12,7 @@
 | eltanba.png | Елтаңба |
 | astana.jpg | Астана, Бәйтерек |
 | anuran.mp3 | Әнұран, 1:50 (бар; 🎶 суретін басқанда ойнайды) |
-| komir.jpg, kurish.jpg, munai-atyrau.jpg, munai-mangystau.jpg, bidai.jpg, makta.jpg, alma.jpg, kartop.jpg, kunbagys.jpg, bal.jpg | 2-тапсырманың өнімдері |
+| komir.jpg, kurish.jpg, munai-atyrau.jpg, munai-mangystau.jpg, bidai.jpg, makta.jpg, bal.jpg | 2-тапсырманың өнімдері |
 | aktan-akaiuly.jpg | Ақтан батыр (ескерткіш/портрет) |
 | aktan-batyr-auyly.jpg | Ақтан батыр ауылы |
 | syrdaria.jpg | Сырдария өзені |
@@ -33,9 +33,6 @@
 | munai-mangystau.jpg | https://commons.wikimedia.org/wiki/File:Drilling_rig_in_Caspian_sea.jpg |
 | bidai.jpg | https://commons.wikimedia.org/wiki/File:Wheat_close-up.JPG |
 | makta.jpg | https://commons.wikimedia.org/wiki/File:COTTON_open_boll_(48948566212).jpg |
-| alma.jpg | https://commons.wikimedia.org/wiki/File:Red_Apple.jpg |
-| kartop.jpg | https://commons.wikimedia.org/wiki/File:Patates.jpg |
-| kunbagys.jpg | https://commons.wikimedia.org/wiki/File:Sunflower_sky_backdrop.jpg |
 | bal.jpg | https://commons.wikimedia.org/wiki/File:Honey_from_jar.jpg |
 | syrdaria.jpg | https://commons.wikimedia.org/wiki/File:Syr_Darya_river.jpg |
 | kurish-alkaby.jpg | https://commons.wikimedia.org/wiki/File:Rice_Field.jpg |
