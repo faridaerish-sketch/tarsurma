@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дастарқан QR мәзірі</title>
+<meta name="claude:search" content="Кафеге арналған QR мәзір үлгісі: үстелдегі QR-кодты сканерлеген қонақ телефоннан мәзірді қазақ, орыс, ағылшын тілінде көріп, тағам таңдап, тапсырысты даяшыға көрсетеді. Қызыл-сары түсті, тағамдар суретпен салынған мобильді мәзір. Төменде иесіне арналған үстел QR-кодтарын жасайтын құрал бар. Digital menu, restaurant QR menu, электронное меню.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170b0d);--ink:light-dark(#2a1013,#f7ebe4);--mute:light-dark(#7a5d5f,#c3a9a6);
+--red:light-dark(#b01e2d,#8e1724);--red2:light-dark(#8c1522,#5e0f18);--sun:#f6b31b;--sun2:light-dark(#fff3d4,#3a2a0c);
+--card:light-dark(#fff,#221114);--line:light-dark(#f0e2dd,#3a2226);--chip:light-dark(#f7ecea,#2c1619)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:140px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:Unbounded,"Golos Text",sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+
+/* hero */
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;padding-block:22px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;grid-column:1/-1}
+.logo{font-family:Unbounded,sans-serif;font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px}
+.logo svg{width:30px;height:30px}
+.langs{display:flex;background:var(--red2);border-radius:99px;padding:3px}
+.langs button{border:0;background:none;color:#fff;min-width:44px;height:38px;border-radius:99px;font-weight:600;font-size:14px}
+.langs button[aria-pressed=true]{background:var(--sun);color:#2a1013}
+.hero h1{font-size:clamp(32px,6vw,52px);margin:18px 0 10px;color:#fff}
+.hero p{margin:0 0 6px;opacity:.92;max-width:36ch}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 26px}
+.pill{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 12px;font-size:14px}
+.pill b{color:var(--sun)}
+.art{align-self:end;width:100%;max-width:520px;justify-self:end;display:block}
+@media(max-width:640px){.hero .wrap{grid-template-columns:1fr}.art{max-width:360px;justify-self:center;margin-top:-8px}}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{padding-block:10px;display:grid;gap:10px}
+.search{position:relative}
+.search input{width:100%;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--chip);padding:0 14px 0 42px;font-size:16px}
+.search svg{position:absolute;left:14px;top:13px;width:20px;height:20px;stroke:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--chip);font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+/* menu */
+main .wrap{padding-block:8px 24px}
+section.cat{padding-top:22px}
+section.cat h2{font-size:22px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px}
+section.cat h2 small{font-family:"Golos Text",sans-serif;font-size:14px;color:var(--mute);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.item{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px}
+.pic{width:92px;height:92px;border-radius:16px;background:var(--sun2);display:grid;place-items:center}
+.pic svg{width:80px;height:80px}
+.item h3{font-size:16px;font-family:"Golos Text",sans-serif;font-weight:600;line-height:1.25}
+.item p{margin:3px 0 8px;font-size:14px;color:var(--mute);line-height:1.4}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.price{font-weight:600;font-size:17px}
+.price small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px;background:var(--sun);color:#2a1013}
+.tag.hot{background:var(--red);color:#fff}
+.add{height:44px;min-width:44px;border-radius:14px;border:0;background:var(--red);color:#fff;font-weight:600;padding:0 16px}
+.qty{display:flex;align-items:center;background:var(--chip);border-radius:14px}
+.qty button{width:44px;height:44px;border:0;background:none;font-size:22px;font-weight:600}
+.qty span{min-width:22px;text-align:center;font-weight:600}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+
+/* cart bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px max(16px,4vw) calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}
+.bar button{pointer-events:auto;width:100%;max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;height:58px;border:0;border-radius:18px;background:var(--ink);color:var(--bg);padding:0 20px;font-weight:600;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.bar .n{background:var(--sun);color:#2a1013;border-radius:99px;padding:2px 10px;margin-right:8px}
+.bar[hidden]{display:none}
+
+dialog{border:0;border-radius:24px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(20,5,8,.55)}
+.sheet{padding:22px}
+.sheet h2{font-size:24px}
+.sub{color:var(--mute);margin:6px 0 14px}
+.lines{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sum{display:grid;gap:4px;margin:14px 0}
+.sum div{display:flex;justify-content:space-between}
+.sum .tot{font-size:22px;font-weight:600;font-family:Unbounded,sans-serif}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{height:50px;border-radius:14px;border:0;font-weight:600;background:var(--chip)}
+.btn.p{background:var(--red);color:#fff}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+
+/* owner */
+.owner{background:var(--sun);color:#2a1013;margin-top:30px}
+.owner .wrap{padding-block:clamp(28px,4vw,56px)}
+.owner h2{font-size:clamp(26px,4vw,38px);margin-bottom:8px}
+.owner p{margin:0 0 18px;max-width:60ch}
+.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:20px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.form input{height:48px;border-radius:12px;border:2px solid #2a1013;background:#fff;color:#2a1013;padding:0 12px;font-size:16px}
+.form button{height:48px;border-radius:12px;border:0;background:#2a1013;color:#fff;font-weight:600;padding:0 20px}
+@media(max-width:600px){.form{grid-template-columns:1fr 1fr}.form label:first-child{grid-column:1/-1}}
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.qr{background:#fff;border-radius:16px;padding:12px;text-align:center;color:#2a1013}
+.qr svg{width:100%;height:auto;display:block}
+.qr b{display:block;font-family:Unbounded,sans-serif;font-size:14px;margin-top:6px}
+.qr span{font-size:13px}
+footer{background:var(--red2);color:#fff}
+footer .wrap{padding-block:22px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.sample{font-size:13px;opacity:.8}
+@media(prefers-reduced-motion:no-preference){.steam{animation:rise 3s ease-in-out infinite}.steam:nth-child(2){animation-delay:1s}.steam:nth-child(3){animation-delay:2s}}
+@keyframes rise{0%{opacity:0;transform:translateY(8px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-14px)}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="logo"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#f6b31b"/><path d="M7 15h18a9 9 0 0 1-18 0z" fill="#b01e2d"/><rect x="5" y="13" width="22" height="3" rx="1.5" fill="#2a1013"/></svg>Дастарқан</div>
+      <div class="langs" role="group" aria-label="Тіл">
+        <button id="l-kk" data-l="kk">ҚАЗ</button><button id="l-ru" data-l="ru">РУС</button><button id="l-en" data-l="en">ENG</button>
+      </div>
+    </div>
+    <div>
+      <h1 id="t-title">Қош келдіңіз!</h1>
+      <p id="t-lead">Тағамды таңдап, тапсырысыңызды даяшыға көрсетіңіз.</p>
+      <div class="meta">
+        <span class="pill" id="t-table">Үстел <b>7</b></span>
+        <span class="pill" id="t-hours">10:00–23:00</span>
+        <span class="pill" id="t-wifi">Wi‑Fi: <b>dastarkhan</b></span>
+      </div>
+    </div>
+    <svg class="art" viewBox="0 0 520 250" aria-hidden="true">
+      <ellipse cx="270" cy="246" rx="250" ry="26" fill="#8c1522"/>
+      <!-- teapot -->
+      <g transform="translate(40 84)">
+        <path d="M118 70c30-6 40 20 22 34" fill="none" stroke="#f6b31b" stroke-width="10" stroke-linecap="round"/>
+        <path d="M6 76c-26-10-34-34-30-44" fill="none" stroke="#f6b31b" stroke-width="10" stroke-linecap="round"/>
+        <ellipse cx="62" cy="96" rx="64" ry="62" fill="#f6b31b"/>
+        <path d="M62 34a64 62 0 0 1 64 62a64 62 0 0 1-30 52c18-18 22-60-34-114z" fill="#d99406"/>
+        <ellipse cx="62" cy="38" rx="30" ry="8" fill="#d99406"/>
+        <circle cx="62" cy="26" r="9" fill="#fff3d4"/>
+        <path d="M14 98h96" stroke="#b01e2d" stroke-width="8"/>
+        <path d="M24 98l10-12 10 12 10-12 10 12 10-12 10 12 10-12 10 12" fill="none" stroke="#fff" stroke-width="3"/>
+        <ellipse cx="38" cy="66" rx="10" ry="16" fill="#fff" opacity=".35"/>
+      </g>
+      <!-- big bowl beshbarmak -->
+      <g transform="translate(200 70)">
+        <path class="steam" d="M90 30c-12-14 12-20 0-36" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path class="steam" d="M130 26c-12-14 12-20 0-36" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path class="steam" d="M170 32c-12-14 12-20 0-36" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path d="M14 92q50-58 116-58t116 58z" fill="#f2d8a7"/>
+        <path d="M40 80q30-30 70-26q-18 20-70 26zM150 56q50 4 70 28q-40-4-70-28z" fill="#f8e6c2"/>
+        <ellipse cx="90" cy="64" rx="34" ry="16" fill="#9b4a2e"/><ellipse cx="160" cy="70" rx="30" ry="14" fill="#86391f"/><ellipse cx="124" cy="52" rx="26" ry="12" fill="#a95634"/>
+        <path d="M70 58q24-14 50-4M140 62q22-8 42 4" stroke="#c97a54" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="104" cy="78" r="7" fill="#fff" opacity=".9"/><circle cx="176" cy="84" r="6" fill="#fff" opacity=".9"/><circle cx="64" cy="82" r="5" fill="#fff" opacity=".9"/>
+        <path d="M0 92h260q-14 70-130 72Q14 162 0 92z" fill="#fff"/>
+        <path d="M130 164Q244 162 260 92h-40q-10 60-90 72z" fill="#e8dcd6"/>
+        <path d="M18 108h224" stroke="#b01e2d" stroke-width="7"/>
+        <path d="M28 108l8-9 8 9 8-9 8 9 8-9 8 9 8-9 8 9 8-9 8 9 8-9 8 9 8-9 8 9 8-9 8 9 8-9 8 9 8-9 8 9 8-9 8 9 8-9 8 9" fill="none" stroke="#f6b31b" stroke-width="3"/>
+      </g>
+      <!-- baursaks -->
+      <g fill="#e39a3b">
+        <rect x="440" y="200" width="34" height="30" rx="10" transform="rotate(-12 457 215)"/><rect x="470" y="206" width="34" height="30" rx="10" transform="rotate(10 487 221)"/><rect x="454" y="178" width="34" height="30" rx="10"/>
+      </g>
+      <g fill="#f5c27a"><rect x="460" y="182" width="16" height="8" rx="4"/><rect x="446" y="204" width="14" height="7" rx="3.5"/></g>
+      <!-- tea bowl -->
+      <g transform="translate(150 200)"><path d="M0 0h56q-4 32-28 32T0 0z" fill="#fff"/><ellipse cx="28" cy="2" rx="28" ry="7" fill="#c8783a"/><path d="M6 12h44" stroke="#b01e2d" stroke-width="4"/></g>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="wrap">
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" autocomplete="off" placeholder="Іздеу…"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+</nav>
+
+<main><div class="wrap" id="menu"></div><p class="wrap sample" id="t-sample">Мәзір, баға және кафе атауы — мысал үшін алынған.</p></main>
+
+<div class="bar" id="bar" hidden><button id="open"><span><span class="n" id="bn">0</span><span id="t-view">Тапсырысты көру</span></span><span id="bt">0 ₸</span></button></div>
+
+<dialog id="dlg"><div class="sheet">
+  <h2 id="t-order">Сіздің тапсырысыңыз</h2>
+  <p class="sub" id="d-sub">Үстел 7</p>
+  <ul class="lines" id="lines"></ul>
+  <div class="sum"><div><span id="t-sub">Тағамдар</span><span id="s1"></span></div><div><span id="t-svc">Қызмет көрсету 10%</span><span id="s2"></span></div><div class="tot"><span id="t-tot">Барлығы</span><span id="s3"></span></div></div>
+  <div class="acts"><button class="btn" id="copy">Көшіру</button><button class="btn p" id="close">Жабу</button></div>
+  <button class="btn" id="clear" style="width:100%;margin-top:10px">Тазалау</button>
+  <p class="note" id="t-note">Бұл экранды даяшыға көрсетіңіз — ол тапсырысты қабылдайды.</p>
+</div></dialog>
+
+<section class="owner">
+  <div class="wrap">
+    <h2>Үстелдерге QR-код жасау</h2>
+    <p>Кафе иесіне арналған бөлім: мәзірдің сілтемесін қойып, үстел санын жазыңыз. Әр үстелдің өз QR-коды шығады — қонақ сканерлегенде мәзір сол үстелдің нөмірімен ашылады. Кодтарды скриншот жасап, басып шығаруға болады.</p>
+    <div class="form">
+      <label for="url">Мәзір сілтемесі<input id="url" type="url" value="https://dastarkhan-cafe.kz/menu"></label>
+      <label for="cnt">Үстел саны<input id="cnt" type="number" min="1" max="40" value="6"></label>
+      <button id="gen">Жасау</button>
+    </div>
+    <div class="qrs" id="qrs"></div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>Дастарқан · Мысал кафе</span><span>+7 555 010 2030</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const T={
+kk:{title:'Қош келдіңіз!',lead:'Тағамды таңдап, тапсырысыңызды даяшыға көрсетіңіз.',table:'Үстел',hours:'10:00–23:00',search:'Іздеу…',view:'Тапсырысты көру',order:'Сіздің тапсырысыңыз',sub:'Тағамдар',svc:'Қызмет көрсету 10%',tot:'Барлығы',copy:'Көшіру',copied:'Көшірілді ✓',close:'Жабу',clear:'Тазалау',note:'Бұл экранды даяшыға көрсетіңіз — ол тапсырысты қабылдайды.',add:'Қосу',none:'Ештеңе табылмады',all:'Барлығы',sample:'Мәзір, баға және кафе атауы — мысал үшін алынған.',hit:'Хит',hot:'Ащы',nw:'Жаңа',pcs:'дана'},
+ru:{title:'Добро пожаловать!',lead:'Выберите блюда и покажите заказ официанту.',table:'Стол',hours:'10:00–23:00',search:'Поиск…',view:'Посмотреть заказ',order:'Ваш заказ',sub:'Блюда',svc:'Обслуживание 10%',tot:'Итого',copy:'Копировать',copied:'Скопировано ✓',close:'Закрыть',clear:'Очистить',note:'Покажите этот экран официанту — он примет заказ.',add:'Добавить',none:'Ничего не найдено',all:'Все',sample:'Меню, цены и название кафе — пример.',hit:'Хит',hot:'Острое',nw:'Новинка',pcs:'шт'},
+en:{title:'Welcome!',lead:'Pick your dishes and show the order to your waiter.',table:'Table',hours:'10:00–23:00',search:'Search…',view:'View order',order:'Your order',sub:'Dishes',svc:'Service 10%',tot:'Total',copy:'Copy',copied:'Copied ✓',close:'Close',clear:'Clear',note:'Show this screen to your waiter to place the order.',add:'Add',none:'Nothing found',all:'All',sample:'Menu, prices and cafe name are a sample.',hit:'Popular',hot:'Spicy',nw:'New',pcs:'pcs'}};
+
+const CATS=[
+{id:'national',n:{kk:'Ұлттық тағамдар',ru:'Национальные блюда',en:'Kazakh dishes'}},
+{id:'salads',n:{kk:'Салаттар',ru:'Салаты',en:'Salads'}},
+{id:'bread',n:{kk:'Нан мен бауырсақ',ru:'Хлеб и баурсаки',en:'Bread'}},
+{id:'drinks',n:{kk:'Сусындар',ru:'Напитки',en:'Drinks'}},
+{id:'dessert',n:{kk:'Десерттер',ru:'Десерты',en:'Desserts'}}];
+
+const I=(id,c,ic,p,w,kk,ru,en,dk,dr,de,tag)=>({id,c,ic,p,w,n:{kk,ru,en},d:{kk:dk,ru:dr,en:de},tag});
+const ITEMS=[
+I('besh','national','bowl',3200,'450 г','Бешбармақ','Бешбармак','Beshbarmak','Жылқы еті, қазы, жайма, сорпа','Конина, казы, тесто, сорпа','Horse meat, kazy, hand-cut noodles, broth','hit'),
+I('kuyr','national','pan',2800,'350 г','Қуырдақ','Куырдак','Kuyrdak','Қой еті, бауыр, пияз, картоп','Баранина, печень, лук, картофель','Lamb, liver, onion, potatoes'),
+I('manty','national','manty',2200,'5 '+'дана','Манты','Манты','Manty','Сиыр еті, асқабақ, қаймақ','Говядина, тыква, сметана','Beef and pumpkin dumplings, sour cream'),
+I('lagman','national','bowl2',2400,'400 г','Лағман','Лагман','Lagman','Созба кеспе, сиыр еті, көкөніс','Тянутая лапша, говядина, овощи','Pulled noodles, beef, vegetables','hot'),
+I('palau','national','plate',2300,'350 г','Палау','Плов','Plov','Күріш, қой еті, сәбіз, сарымсақ','Рис, баранина, морковь, чеснок','Rice, lamb, carrot, garlic','hit'),
+I('achi','salads','salad',900,'200 г','Ащы-шұшық','Ачичук','Achichuk','Қызанақ, пияз, бұрыш','Помидоры, лук, перец','Tomato, onion, pepper'),
+I('caesar','salads','salad',2100,'250 г','Цезарь','Цезарь','Caesar','Тауық, салат, пармезан, кептірілген нан','Курица, салат, пармезан, сухарики','Chicken, lettuce, parmesan, croutons'),
+I('veg','salads','salad',1200,'250 г','Көкөніс салаты','Овощной салат','Garden salad','Қияр, қызанақ, көк, май','Огурцы, помидоры, зелень, масло','Cucumber, tomato, herbs, oil','nw'),
+I('baur','bread','baur',600,'10 дана','Бауырсақ','Баурсаки','Baursak','Ыстық, жұмсақ','Горячие, пышные','Hot fried dough','hit'),
+I('tandyr','bread','bread',300,'1 дана','Тандыр нан','Тандырная лепёшка','Tandyr bread','Тандырда пісірілген','Из тандыра','Baked in a clay oven'),
+I('tea','drinks','pot',700,'800 мл','Қара шай (шәйнек)','Чёрный чай (чайник)','Black tea (pot)','Лимон немесе сүтпен','С лимоном или молоком','With lemon or milk'),
+I('milktea','drinks','cup',800,'400 мл','Сүтті шай','Чай с молоком','Milk tea','Қазақша қою шай','Крепкий чай по‑казахски','Strong Kazakh-style tea'),
+I('kymyz','drinks','glass',1200,'500 мл','Қымыз','Кумыс','Kymyz','Бие сүті, жаңа сауылған','Кобылье молоко, свежий','Fermented mare’s milk'),
+I('shubat','drinks','glass',1300,'500 мл','Шұбат','Шубат','Shubat','Түйе сүті','Верблюжье молоко','Fermented camel milk'),
+I('amer','drinks','cup',900,'300 мл','Американо','Американо','Americano','','',''),
+I('kompot','drinks','glass2',600,'400 мл','Компот','Компот','Compote','Кептірілген жемістер','Из сухофруктов','Dried fruit drink'),
+I('chak','dessert','chak',900,'150 г','Шак-шак','Чак-чак','Chak-chak','Бал, қамыр','Мёд, тесто','Honey and fried dough'),
+I('cake','dessert','cake',1400,'120 г','Шоколад торты','Шоколадный торт','Chocolate cake','','',''),
+I('ice','dessert','ice',800,'2 шар','Балмұздақ','Мороженое','Ice cream','Ваниль, шоколад, құлпынай','Ваниль, шоколад, клубника','Vanilla, chocolate, strawberry','nw')];
+
+const plate='<ellipse cx="40" cy="48" rx="34" ry="14" fill="#fff"/><ellipse cx="40" cy="46" rx="24" ry="9" fill="#efe6e2"/>';
+const IC={
+bowl:'<path d="M8 40h64q-4 26-32 26T8 40z" fill="#fff"/><path d="M40 66q28 0 32-26h-10q-4 22-22 26z" fill="#e8dcd6"/><path d="M12 40q12-16 28-16t28 16z" fill="#f2d8a7"/><ellipse cx="32" cy="34" rx="9" ry="5" fill="#9b4a2e"/><ellipse cx="48" cy="35" rx="8" ry="4" fill="#86391f"/><path d="M12 46h56" stroke="#b01e2d" stroke-width="3"/>',
+bowl2:'<path d="M8 40h64q-4 26-32 26T8 40z" fill="#fff"/><path d="M12 40q12-14 28-14t28 14z" fill="#d9822b"/><path d="M18 38q6-8 12 0t12 0 12 0 10-2" fill="none" stroke="#f8e1a0" stroke-width="3"/><circle cx="30" cy="32" r="3" fill="#3f8f3a"/><circle cx="52" cy="33" r="3" fill="#c0392b"/><path d="M12 46h56" stroke="#b01e2d" stroke-width="3"/>',
+pan:'<path d="M66 44l12-6" stroke="#2a1013" stroke-width="5" stroke-linecap="round"/><ellipse cx="36" cy="46" rx="30" ry="14" fill="#3a2a2a"/><ellipse cx="36" cy="43" rx="25" ry="10" fill="#7a3a1e"/><rect x="22" y="38" width="9" height="7" rx="2" fill="#a95634"/><rect x="36" y="40" width="9" height="7" rx="2" fill="#f2c36b"/><rect x="44" y="36" width="8" height="6" rx="2" fill="#86391f"/><circle cx="30" cy="46" r="2" fill="#fff"/>',
+manty:plate+'<path d="M20 44q0-14 10-14t10 14z" fill="#fbf1e2"/><path d="M38 44q0-14 10-14t10 14z" fill="#f6e8d2"/><path d="M29 46q0-14 10-14t10 14z" fill="#fff8ee"/><path d="M39 32v8M30 30v8M48 30v8" stroke="#e2cdb0" stroke-width="2"/>',
+plate:plate+'<path d="M20 46q4-14 20-14t20 14q-20 6-40 0z" fill="#f4dc9a"/><path d="M26 40h6M36 38h6M46 41h5" stroke="#e0782a" stroke-width="3" stroke-linecap="round"/><ellipse cx="40" cy="34" rx="8" ry="5" fill="#86391f"/>',
+salad:'<path d="M10 42h60q-4 22-30 22T10 42z" fill="#fff"/><circle cx="26" cy="38" r="9" fill="#d6312b"/><circle cx="44" cy="36" r="10" fill="#4f9a3c"/><circle cx="56" cy="40" r="7" fill="#d6312b"/><path d="M30 34q6-6 12 0" stroke="#fff" stroke-width="2" fill="none"/><path d="M14 46h52" stroke="#b01e2d" stroke-width="3"/>',
+baur:'<rect x="12" y="38" width="24" height="20" rx="7" fill="#e39a3b"/><rect x="40" y="40" width="24" height="20" rx="7" fill="#d98a2b" transform="rotate(8 52 50)"/><rect x="26" y="20" width="24" height="20" rx="7" fill="#eba54a"/><rect x="31" y="24" width="10" height="5" rx="2.5" fill="#f8cf8e"/>',
+bread:'<ellipse cx="40" cy="44" rx="32" ry="20" fill="#d98a2b"/><ellipse cx="40" cy="42" rx="18" ry="10" fill="#f2c36b"/><g fill="#7a3a1e"><circle cx="34" cy="40" r="1.6"/><circle cx="40" cy="44" r="1.6"/><circle cx="46" cy="40" r="1.6"/><circle cx="40" cy="38" r="1.6"/></g>',
+pot:'<path d="M60 40q14-2 10 14" stroke="#b01e2d" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M18 42q-14-4-14-16" stroke="#b01e2d" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="46" rx="24" ry="22" fill="#fff"/><path d="M14 48h48" stroke="#b01e2d" stroke-width="5"/><ellipse cx="38" cy="25" rx="11" ry="4" fill="#e8dcd6"/><circle cx="38" cy="20" r="4" fill="#f6b31b"/>',
+cup:'<path d="M58 38q12 0 8 12t-12 6" stroke="#fff" stroke-width="5" fill="none"/><path d="M16 32h44q-2 30-22 30T16 32z" fill="#fff"/><ellipse cx="38" cy="33" rx="22" ry="6" fill="#b87a4b"/><ellipse cx="38" cy="66" rx="28" ry="5" fill="#e8dcd6"/>',
+glass:'<path d="M24 16h32l-4 50H28z" fill="#fff" opacity=".9"/><path d="M26 30h28l-3 34H29z" fill="#fbf7ee"/><path d="M26 30h28" stroke="#e2d6c6" stroke-width="2"/><path d="M30 20v40" stroke="#fff" stroke-width="3" opacity=".7"/>',
+glass2:'<path d="M24 16h32l-4 50H28z" fill="#fff" opacity=".9"/><path d="M26 28h28l-3 36H29z" fill="#c2484a"/><circle cx="36" cy="50" r="4" fill="#8c1522"/><circle cx="45" cy="40" r="3" fill="#e39a3b"/>',
+chak:plate+'<path d="M18 46q22-30 44 0z" fill="#e6a640"/><g fill="#f5c76b"><circle cx="30" cy="40" r="2.5"/><circle cx="40" cy="34" r="2.5"/><circle cx="48" cy="40" r="2.5"/><circle cx="38" cy="42" r="2.5"/></g>',
+cake:plate+'<path d="M24 44V28l30-8v24z" fill="#5a2a1a"/><path d="M24 28l30-8v6l-30 8z" fill="#7a3a24"/><path d="M24 36l30-6" stroke="#f2c36b" stroke-width="2"/><circle cx="40" cy="20" r="4" fill="#c0392b"/>',
+ice:'<path d="M28 40l12 32 12-32z" fill="#e39a3b"/><path d="M30 44l8 4M34 52l8-4M36 58l6-3" stroke="#c97a24" stroke-width="2"/><circle cx="32" cy="34" r="9" fill="#fff4dc"/><circle cx="48" cy="34" r="9" fill="#f29bb0"/><circle cx="40" cy="24" r="9" fill="#6b3a24"/>'};
+
+const fmt=n=>n.toLocaleString('ru-RU').replace(/,/g,' ')+' ₸';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const tableNo=()=>{const m=location.hash.match(/^#table-(\d{1,3})$/);return m?m[1]:'7'};
+const S={lang:store.get('qm-lang','kk'),cart:store.get('qm-cart',{}),cat:'all',q:''};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function texts(){
+  const t=T[S.lang];document.documentElement.lang=S.lang==='kk'?'kk':S.lang;
+  for(const k of ['title','lead','view','order','sub','svc','tot','copy','close','clear','note','sample'])$('t-'+k)&&( $('t-'+k).textContent=t[k]);
+  $('copy').textContent=t.copy;$('close').textContent=t.close;$('clear').textContent=t.clear;
+  $('t-table').innerHTML=esc(t.table)+' <b>'+esc(tableNo())+'</b>';
+  $('q').placeholder=t.search;
+  document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.lang));
+}
+function chips(){
+  const t=T[S.lang];
+  $('chips').innerHTML=[{id:'all',n:{[S.lang]:t.all}},...CATS].map(c=>`<button id="c-${c.id}" data-c="${c.id}" aria-pressed="${S.cat===c.id}">${esc(c.n[S.lang])}</button>`).join('');
+}
+function card(it){
+  const t=T[S.lang],q=S.cart[it.id]||0;
+  const tag=it.tag?`<span class="tag ${it.tag==='hot'?'hot':''}">${t[it.tag]}</span>`:'';
+  const ctl=q?`<div class="qty"><button data-d="-1" data-i="${it.id}" aria-label="−">−</button><span>${q}</span><button data-d="1" data-i="${it.id}" aria-label="+">+</button></div>`:`<button class="add" data-d="1" data-i="${it.id}">+ ${t.add}</button>`;
+  return `<article class="item"><div class="pic"><svg viewBox="0 0 80 80">${IC[it.ic]}</svg></div><div><h3>${esc(it.n[S.lang])}${tag}</h3>${it.d[S.lang]?`<p>${esc(it.d[S.lang])}</p>`:'<p></p>'}<div class="row"><span class="price">${fmt(it.p)}<small>${esc(it.w.replace('дана',t.pcs))}</small></span>${ctl}</div></div></article>`;
+}
+function menu(){
+  const q=S.q.trim().toLowerCase();
+  const html=CATS.filter(c=>S.cat==='all'||S.cat===c.id).map(c=>{
+    const its=ITEMS.filter(i=>i.c===c.id&&(!q||Object.values(i.n).some(n=>n.toLowerCase().includes(q))));
+    return its.length?`<section class="cat" id="s-${c.id}"><h2>${esc(c.n[S.lang])}<small>${its.length}</small></h2><div class="grid">${its.map(card).join('')}</div></section>`:'';
+  }).join('');
+  $('menu').innerHTML=html||`<p class="empty">${T[S.lang].none}</p>`;
+}
+function totals(){
+  const ls=ITEMS.filter(i=>S.cart[i.id]).map(i=>({i,q:S.cart[i.id]}));
+  const n=ls.reduce((a,l)=>a+l.q,0),s=ls.reduce((a,l)=>a+l.q*l.i.p,0);
+  return {ls,n,s,svc:Math.round(s*.1),tot:s+Math.round(s*.1)};
+}
+function bar(){
+  const r=totals();$('bar').hidden=!r.n;$('bn').textContent=r.n;$('bt').textContent=fmt(r.tot);
+  $('lines').innerHTML=r.ls.map(l=>`<li><span>${esc(l.i.n[S.lang])}</span><span>× ${l.q}</span><b>${fmt(l.q*l.i.p)}</b></li>`).join('');
+  $('s1').textContent=fmt(r.s);$('s2').textContent=fmt(r.svc);$('s3').textContent=fmt(r.tot);
+  $('d-sub').textContent=T[S.lang].table+' '+tableNo();
+  if(!r.n&&$('dlg').open)$('dlg').close();
+}
+function all(){texts();chips();menu();bar()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.l){S.lang=b.dataset.l;store.set('qm-lang',S.lang);all();return}
+  if(b.dataset.c){S.cat=b.dataset.c;chips();menu();window.scrollTo({top:document.querySelector('.nav').offsetTop,behavior:'smooth'});return}
+  if(b.dataset.i){const id=b.dataset.i,q=Math.max(0,(S.cart[id]||0)+Number(b.dataset.d));if(q)S.cart[id]=q;else delete S.cart[id];store.set('qm-cart',S.cart);menu();bar();
+    const nb=document.querySelector(`[data-i="${id}"][data-d="${b.dataset.d}"]`)||document.querySelector(`[data-i="${id}"]`);nb&&nb.focus();return}
+});
+$('open').onclick=()=>{bar();$('dlg').showModal()};
+$('close').onclick=()=>$('dlg').close();
+$('clear').onclick=()=>{S.cart={};store.set('qm-cart',S.cart);menu();bar()};
+$('copy').onclick=async()=>{
+  const t=T[S.lang],r=totals();
+  const txt=[`${t.order} — ${t.table} ${tableNo()}`,...r.ls.map(l=>`${l.i.n[S.lang]} × ${l.q} = ${fmt(l.q*l.i.p)}`),`${t.svc}: ${fmt(r.svc)}`,`${t.tot}: ${fmt(r.tot)}`].join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent=t.copied;setTimeout(()=>$('copy').textContent=t.copy,1600)}catch(e){$('copy').textContent='—'}
+};
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('q').addEventListener('input',e=>{S.q=e.target.value;menu()});
+window.addEventListener('hashchange',()=>{texts();bar()});
+
+function qrs(){
+  const base=($('url').value||'').trim(),n=Math.min(40,Math.max(1,parseInt($('cnt').value)||1));
+  if(typeof qrcode!=='function'){$('qrs').textContent='QR кітапханасы жүктелмеді.';return}
+  $('qrs').innerHTML=Array.from({length:n},(_,k)=>{
+    const link=base+'#table-'+(k+1),q=qrcode(0,'M');q.addData(link);q.make();
+    return `<div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}<b>Үстел ${k+1}</b><span>Сканерлеп, мәзірді ашыңыз</span></div>`;
+  }).join('');
+}
+$('gen').onclick=qrs;
+all();qrs();
+}
+</script>
+</body>
+</html>
