@@ -1,111 +1,119 @@
-# AINARAW — Premium Digital QR Menu
+# AINARAW — Премиум цифрлық QR мәзір
 
-Bilingual (Kazakh / Russian) QR menu for **AINARAW Coffee House**, with a cart and ordering through WhatsApp.
-It is a plain static site with no build step and no server. It runs on any static host and opens straight from disk.
+**AINARAW Coffee House** кофеханасына арналған екі тілді (қазақша / орысша) QR мәзір. Ішінде себет бар, тапсырыс WhatsApp арқылы беріледі.
+Бұл қарапайым статикалық сайт: жинау (build) қадамы да, сервер де керек емес. Кез келген статикалық хостингте жұмыс істейді және компьютерден тікелей ашыла береді.
 
 ```
 ainaraw/
-├── index.html          page markup + SEO metadata
-├── css/styles.css      brand styling (palette, typography, animations)
-├── js/app.js           interface logic (language, cart, search, WhatsApp)
+├── index.html          беттің құрылымы + SEO метадеректері
+├── css/styles.css      бренд стилі (түстер, қаріптер, анимациялар)
+├── js/app.js           интерфейс логикасы (тіл, себет, іздеу, WhatsApp)
 ├── data/
-│   ├── config.js       ← WhatsApp number, address, hours, Instagram, map link
-│   └── menu.js         ← categories and products (names, prices, photos…)
-├── images/             product images (current ones are placeholders)
-├── qr/                 QR code: print card (PNG) + plain SVG
+│   ├── config.js       ← WhatsApp нөмірі, мекенжай, жұмыс уақыты, Instagram, карта
+│   └── menu.js         ← санаттар мен өнімдер (атаулары, бағалары, суреттері…)
+├── images/             өнім суреттері (қазіргілері уақытша)
+├── qr/                 QR код: басып шығаруға арналған карточка (PNG) + жай SVG
 └── tools/
-    ├── make_qr.py      regenerate the QR code for any URL
-    └── make_images.py  regenerate the placeholder illustrations
+    ├── make_qr.py      кез келген мекенжайға жаңа QR код жасайды
+    └── make_images.py  уақытша суреттерді қайта жасайды
 ```
 
-## 1. Before publishing: fill in the real data
+## 1. Жарияламас бұрын: нақты деректерді енгізіңіз
 
-Everything you need to edit is in **`data/`**. You do not need to touch the design files.
+Өзгертетін нәрсенің бәрі **`data/`** папкасында. Дизайн файлдарына тиісудің қажеті жоқ.
 
 ### `data/config.js`
-| Field | What to put |
+| Өріс | Не жазу керек |
 |---|---|
-| `whatsappNumber` | Business WhatsApp number, digits only, with country code, e.g. `77011234567` |
-| `contacts.address` / `contacts.hours` | Address and working hours, in `kz` and `ru` |
-| `contacts.phoneDisplay` | Phone number as shown in the footer |
-| `contacts.instagram` | Instagram handle without `@` |
-| `contacts.mapsUrl` | Google Maps link (Share → Copy link) |
-| `orderTypes` | Any of `"pickup"`, `"delivery"`, `"table"` |
+| `whatsappNumber` | Кофехананың WhatsApp нөмірі: тек цифрлар, ел кодымен, мысалы `77011234567` |
+| `contacts.address` / `contacts.hours` | Мекенжай мен жұмыс уақыты, `kz` және `ru` тілінде |
+| `contacts.phoneDisplay` | Футерде көрсетілетін телефон нөмірі |
+| `contacts.instagram` | Instagram логині, `@` белгісіз |
+| `contacts.mapsUrl` | Google Maps сілтемесі (Бөлісу → Сілтемені көшіру) |
+| `orderTypes` | `"pickup"` (алып кету), `"delivery"` (жеткізу), `"table"` (үстелге) — керектерін қалдырыңыз |
 
 ### `data/menu.js`
-- **All products are SAMPLES** (`Кофе үлгісі №1 / Кофе — образец №1`, and so on). Replace the names, descriptions, ingredients, sizes and prices with the real menu.
-- Each product has `kz` and `ru` text. `price` is a plain number in tenge (`1500`).
-- `labels`: `"hit"` (Хит), `"new"` (Жаңа / Новинка), `"recommend"` (Ұсынамыз / Рекомендуем). Can be empty.
-- `available: false` hides a product without deleting it.
-- To add a product, copy a block `{ … },` and give it a new unique `id`.
-- A category with no products is hidden automatically.
-- Once the real menu is in, set `showSampleNotice: false` to remove the "sample menu" notice.
+- **Барлық өнімдер — ҮЛГІ** (`Кофе үлгісі №1 / Кофе — образец №1` және т.б.). Атауларын, сипаттамаларын, құрамын, көлемін және бағаларын нақты мәзірмен ауыстырыңыз.
+- Әр өнімде `kz` және `ru` мәтіні бар. `price` — теңгемен жай сан (`1500`).
+- `labels`: `"hit"` (Хит), `"new"` (Жаңа / Новинка), `"recommend"` (Ұсынамыз / Рекомендуем). Бос қалдыруға болады.
+- `available: false` өнімді өшірмей-ақ мәзірден жасырады.
+- Жаңа өнім қосу үшін бір `{ … },` блогын көшіріп, оған жаңа бірегей `id` беріңіз.
+- Өнімі жоқ санат өздігінен жасырылады.
+- Нақты мәзірді енгізіп болған соң, «үлгі мәзір» жазуын алып тастау үшін `showSampleNotice: false` қойыңыз.
 
-### Photos
-Put the photos in `images/`, for example `images/cappuccino.jpg`, and set `image: "images/cappuccino.jpg"` on the product.
-For a consistent look, use **landscape 4:3 photos**, about **1200×900 px**, compressed to **under 250 KB** each (JPG or WebP).
-The current `.svg` illustrations are placeholders drawn in the brand palette.
+### Суреттер
+Фотоларды `images/` папкасына салыңыз, мысалы `images/cappuccino.jpg`, және өнімнің `image` өрісіне `"images/cappuccino.jpg"` деп жазыңыз.
+Бәрі біркелкі көрінуі үшін **көлденең, 4:3** фото алыңыз: шамамен **1200×900 px**, әрқайсысы **250 КБ-тан аспайтындай** сығылған (JPG не WebP).
+Қазіргі `.svg` суреттер — бренд түстерімен салынған уақытша суреттер.
 
-## 2. Deploy (permanent URL for the QR code)
+## 2. Жариялау (QR кодқа арналған тұрақты мекенжай)
 
-### Option A: GitHub Pages (free; this repository is already public)
+> **Маңызды:** доменді кәсіпкердің өз атына (оның ЖСН/БСН-імен және поштасымен) тіркеңіз және автоұзартуды қосыңыз. Домен ұзартылмай қалса, басып шығарылған QR кодтардың бәрі жұмыс істемей қалады.
+
+### А нұсқасы: Netlify (тегін, өз доменіңізбен — ұсынылады)
+1. netlify.com сайтында GitHub арқылы тіркеліңіз.
+2. *Add new site → Import from GitHub* таңдап, репозиторий мен тармақты көрсетіңіз.
+3. **Base directory** өрісіне `ainaraw` деп жазыңыз. Build command бос қалады.
+4. *Domain settings → Add custom domain* бөліміне доменді (мысалы `ainaraw.kz`) енгізіп, Netlify беретін DNS жазбаларын домен тіркеушісінің (ps.kz, hoster.kz т.б.) баптауларына қосыңыз. Олар 1–24 сағатта іске қосылады.
+
+Cloudflare Pages пен Vercel-де де дәл солай: репозиторийді қосып, *root directory* ретінде `ainaraw` көрсетесіз, build command керек емес.
+Немесе Netlify-да *Deploy manually* таңдап, `ainaraw` папкасын жай сүйреп тастауға болады.
+
+### Ә нұсқасы: GitHub Pages (тегін, доменсіз)
 1. GitHub → **Settings → Pages**.
-2. *Source*: **Deploy from a branch**. Pick the branch that holds the `ainaraw/` folder, folder **`/ (root)`**, then **Save**.
-3. After about a minute the menu is live at
+2. *Source*: **Deploy from a branch**. `ainaraw/` папкасы бар тармақты, **`/ (root)`** папкасын таңдап, **Save** басыңыз.
+3. Бір минуттай уақыттан кейін мәзір мына мекенжайда ашылады:
    **https://faridaerish-sketch.github.io/tarsurma/ainaraw/**
-4. The QR code in `qr/` already points to this address.
+4. `qr/` ішіндегі QR код дәл осы мекенжайға апарады.
 
-### Option B: Netlify / Vercel / Cloudflare Pages (custom domain such as `menu.ainaraw.kz`)
-- **Netlify**: app.netlify.com → *Add new site → Deploy manually* → drag and drop the `ainaraw` folder.
-- **Cloudflare Pages / Vercel**: connect the repository and set the *root directory* to `ainaraw`. No build command.
-- Connect your domain in the host's settings.
+Ескерту: репозиторийдің түбірінде басқа жоба тұр. Сондықтан бұл жерге өз доменіңізді қоссаңыз, мәзір доменнің басты бетінде емес, `/ainaraw/` мекенжайында ашылады. Өз домен үшін А нұсқасын қолданыңыз.
 
-### Option C: your own hosting
-Upload the contents of `ainaraw/` to the site root over FTP or the file manager.
+### Б нұсқасы: өз хостингіңіз
+`ainaraw/` ішіндегі файлдарды FTP немесе файл менеджері арқылы сайттың түбіріне жүктеңіз.
 
-> Changing the menu later does not change the URL, so printed QR codes keep working.
+> Мәзірді кейін өзгерткенде мекенжай өзгермейді, сондықтан басып шығарылған QR кодтар жұмыс істей береді.
 
-## 3. QR code
+## 3. QR код
 
-`qr/ainaraw-menu-qr.png` is a branded card ready to print (table tents, stickers). `qr/ainaraw-menu-qr.svg` is the plain code for designers.
-If the site ends up at a different URL (your own domain), regenerate the code:
+`qr/ainaraw-menu-qr.png` — басып шығаруға дайын бренд карточкасы (үстелге қоятын тұғыр, жапсырма). `qr/ainaraw-menu-qr.svg` — дизайнерлерге арналған жай код.
+Сайт басқа мекенжайда (өз доменіңізде) ашылатын болса, кодты қайта жасаңыз:
 
 ```bash
 pip install "qrcode[pil]"
-python3 tools/make_qr.py https://menu.ainaraw.kz/
+python3 tools/make_qr.py https://ainaraw.kz/
 ```
 
-Useful options: `…/?lang=ru` opens the menu in Russian (Kazakh is the default).
+Пайдалы мүмкіндік: `…/?lang=ru` мәзірді орысша ашады (әдепкі тіл — қазақша).
 
-## 4. How ordering works
-1. The guest adds items to the cart. Quantities and the total are calculated automatically.
-2. They enter a name (optional), choose pickup, delivery or table, and add a comment.
-3. **"WhatsApp арқылы тапсырыс беру / Заказать через WhatsApp"** opens WhatsApp with a ready-made message to your number.
-   Nothing is sent automatically: the guest checks the message and presses send.
+## 4. Тапсырыс қалай беріледі
+1. Қонақ өнімдерді себетке қосады. Саны мен жалпы сомасы өздігінен есептеледі.
+2. Атын жазады (міндетті емес), алып кету, жеткізу немесе үстелге таңдайды, пікір қалдырады.
+3. **«WhatsApp арқылы тапсырыс беру / Заказать через WhatsApp»** батырмасы сіздің нөміріңізге дайын хабарламамен WhatsApp-ты ашады.
+   Ештеңе өздігінен жіберілмейді: қонақ хабарламаны тексеріп, «жіберу» батырмасын өзі басады.
 
-Example message (RU):
+Хабарлама үлгісі (KZ):
 ```
 AINARAW COFFEE HOUSE
 
-Новый заказ:
-1. Капучино (350 мл) — 2 шт. — 3 000 ₸
+Жаңа тапсырыс:
+1. Капучино (350 мл) — 2 дана — 3 000 ₸
 
-Итого: 3 000 ₸
+Барлығы: 3 000 ₸
 
-Имя клиента: Айгерим
-Способ получения: Самовывоз
-Комментарий: без сахара
+Тапсырыс беруші: Айгерім
+Алу тәсілі: Алып кету
+Пікір: қантсыз
 ```
 
-The cart, favourites and chosen language are saved in the guest's browser (localStorage).
+Себет, таңдаулылар және таңдалған тіл қонақтың браузерінде сақталады (localStorage).
 
-## 5. Test locally
+## 5. Компьютерде тексеру
 ```bash
 cd ainaraw
 python3 -m http.server 8000
-# open http://localhost:8000
+# браузерде ашыңыз: http://localhost:8000
 ```
 
-## Notes
-- No admin panel: the menu is edited in `data/menu.js`, which needs no login or database and leaves nothing to secure. If you later need an admin panel, it should sit behind authentication (for example Netlify Identity or Decap CMS).
-- Fonts: Cormorant Garamond (headings) and Montserrat (interface), from Google Fonts, with Kazakh characters supported.
+## Ескертпелер
+- Әкімші панелі жоқ: мәзір `data/menu.js` файлында өңделеді. Логин да, дерекқор да керек емес, сондықтан қорғайтын ештеңе жоқ. Кейін әкімші панелі қажет болса, ол міндетті түрде аутентификациямен қорғалуы керек (мысалы, Netlify Identity немесе Decap CMS).
+- Қаріптер: Cormorant Garamond (тақырыптар) және Montserrat (интерфейс), Google Fonts-тан алынады, қазақ әріптерін толық қолдайды.
