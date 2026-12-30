@@ -154,4 +154,4 @@ rainbow|кемпірқосақ|1f308`), say: [
 { const t = TOPICS.find(t => t.letters); t.words.forEach((w, i) => { w.letter = w.en.toLowerCase(); w.ex = t.ex[i]; }); }
 // audio/ ішінде дайын mp3 бар болса, кілттері осында (мысалы 'cat', 'letter-a', 'i-can-run').
 // Тізімде жоқ сөзді құрылғының өз ағылшын дауысы оқиды.
-const AUDIO = new Set([]);
+const AUDIO = new Set('black blue cow eight five four fox good-job- green horse i-can-dance i-can-read i-can-run i-can-swim i-go-to-school i-have-a-ball i-have-a-coat i-have-a-pen i-have-two-ears i-have-two-eyes i-like-my-dress i-like-my-shoes i-like-my-teddy i-like-snow i-see-the-moon i-see-the-sun it-is-a-car it-is-my-bag nine one pink red seven sheep six ten this-is-a-robot this-is-a-tree this-is-my-book this-is-my-hand this-is-my-hat three train two umbrella violin well-done- white wolf yellow yoyo zebra'.split(' '));
