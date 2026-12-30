@@ -3,7 +3,9 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const im = (c, alt = '') => `<img src="img/${c}.webp" alt="${alt}">`;
+// PACK: build.py жасайтын assets.js болса, файлдар соның ішінен алынады
+const file = f => globalThis.PACK?.[f] || f;
+const im = (c, alt = '') => `<img src="${file(`img/${c}.webp`)}" alt="${alt}">`;
 
 /* ---------- сақталатын деректер ---------- */
 const KEY = 'hello-english-1', AV = ['1f431', '1f436', '1f43b', '1f981', '1f98a', '1f993', '1f434', '1f43a'];
@@ -40,7 +42,7 @@ function say(s, letter) {
   if (!db.sound) return;
   player?.pause(); try { speechSynthesis.cancel(); } catch {}
   const k = akey(s, letter);
-  if (AUDIO.has(k)) { player = new Audio(`audio/${k}.mp3`); player.play().catch(() => {}); return; }
+  if (AUDIO.has(k)) { player = new Audio(file(`audio/${k}.mp3`)); player.play().catch(() => {}); return; }
   if (!voice) return;
   const u = new SpeechSynthesisUtterance(letter ? s.toLowerCase() : s); u.voice = voice; u.lang = voice.lang; u.rate = .75;
   speechSynthesis.speak(u);
@@ -104,7 +106,7 @@ function home() {
     ${total(p) && n ? '<button class="go alt" id="rev">Қайталау<small>8 сөз</small></button>' : ''}
     <div class="seg" role="group" aria-label="Сынып">${[1, 2].map(g => `<button data-g="${g}" aria-pressed="${p.grade === g}">${g}-сынып</button>`).join('')}</div></div></div></section>
   <section class="map"><h2>Тақырыпты таңда</h2><div class="stops">${TOPICS.map(t => { const c = pct(t), all = games(t).every(g => got(t, g.id)); return `<button class="stop" data-t="${t.id}">
-    ${n && n[0] === t ? '<em>Осында!</em>' : ''}<i style="--p:${c}">${im(t.c)}${all ? '<img class="cup" src="img/1f3c6.webp" alt="Өтілді">' : ''}</i><b class="en">${t.en}</b><span>${t.kk}</span></button>`; }).join('')}</div></section>
+    ${n && n[0] === t ? '<em>Осында!</em>' : ''}<i style="--p:${c}">${im(t.c)}${all ? `<img class="cup" src="${file('img/1f3c6.webp')}" alt="Өтілді">` : ''}</i><b class="en">${t.en}</b><span>${t.kk}</span></button>`; }).join('')}</div></section>
   <section class="adult"><div><h2>Мұғалім мен ата-анаға</h2><div class="cols">
     <div><h3>${esc(p.name)}: жинаған жұлдыздары</h3>${TOPICS.map(t => `<div class="pr" style="--p:${pct(t)}"><span>${t.kk}</span><u></u><span>${Object.values(p.st[t.id] || {}).reduce((a, b) => a + b, 0)} / ${games(t).length * 3}</span></div>`).join('')}</div>
     <div><h3>Қайталайтын сөздер</h3><p>${hard.length ? hard.map(([w]) => `<b class="en">${esc(w)}</b>`).join(', ') : 'Әзірге жоқ. Бала қателескен сөздер осында шығады.'}</p>
